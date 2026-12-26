@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>卡帶！接歌詞搶答</title>
+<meta name="description" content="歌詞跟著音樂跑，唱到星星那句就停，換你接。1 到 10 人連線搶答。">
+<meta property="og:title" content="卡帶！接歌詞搶答">
+<meta property="og:description" content="歌詞跟著音樂跑，唱到星星那句就停，換你接。">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#ffc914">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffc914'/%3E%3Crect x='3' y='7' width='26' height='18' rx='2' fill='%233a3632'/%3E%3Ccircle cx='11' cy='16' r='4' fill='%23fff'/%3E%3Ccircle cx='21' cy='16' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=LXGW+Marker+Gothic&family=Noto+Sans+TC:wght@500;700&display=swap">
+<style>
+/* 卡帶！ 黃色隨身聽：黃殼、黑膠鍵、白標籤、棕色磁帶、紅色搶答鍵 */
+:root{
+  --y:#ffc914;--y2:#dca300;--ink:#261c14;--paper:#fff;--tape:#5a3623;--tape2:#8a5a3c;
+  --red:#d4202a;--red2:#8f0d16;--rub:#3a3632;--rub2:#1f1c19;--teal:#00746b;
+  --mk:"LXGW Marker Gothic","Noto Sans TC",sans-serif;
+  --ui:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --num:"Barlow Condensed","Noto Sans TC",sans-serif;
+  color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:var(--y);color:var(--ink);font:500 16px/1.55 var(--ui);overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+h2{font:400 26px/1.2 var(--mk)}h3{font:400 20px/1.25 var(--mk)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 按鍵：硬陰影，按下去會沉 */
+.key{appearance:none;border:0;cursor:pointer;min-height:48px;padding:9px 18px;border-radius:6px;background:var(--rub);color:#fff;font-weight:700;
+  box-shadow:0 5px 0 var(--rub2);transition:transform .06s,box-shadow .06s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+a.key{display:grid;place-items:center;text-decoration:none}
+.key:active:not(:disabled),.key.down{transform:translateY(4px);box-shadow:0 1px 0 var(--rub2)}
+.key.red{background:var(--red);box-shadow:0 5px 0 var(--red2)}.key.red:active:not(:disabled){box-shadow:0 1px 0 var(--red2)}
+.key.wht{background:#fff;color:var(--ink);box-shadow:0 5px 0 var(--y2)}.key.wht:active:not(:disabled){box-shadow:0 1px 0 var(--y2)}
+.key:disabled{background:rgba(38,28,20,.17);color:rgba(38,28,20,.62);box-shadow:none;cursor:default}
+.txt{appearance:none;background:none;border:0;padding:10px 4px;min-height:44px;cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+textarea,input[type=text],input[type=search],input:not([type]){width:100%;min-height:50px;padding:8px 14px;border:3px solid var(--ink);border-radius:6px;background:#fff;font-size:18px}
+textarea{resize:vertical;font-size:16px;line-height:1.7}
+input::placeholder{color:#8b8078}
+input[type=range]{width:100%;height:44px;accent-color:var(--red);cursor:pointer}
+.row label,.nw{white-space:nowrap}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grow{flex:1 1 0}
+.card{background:var(--paper);border-radius:8px;padding:18px}
+.note{font-size:14px;line-height:1.55;color:#5d4c3d}
+.warn{background:var(--ink);color:#fff;border-radius:6px;padding:10px 14px;font-size:15px}
+
+/* 上方窄條 */
+#top>div{position:relative;display:flex;align-items:center;gap:14px;max-width:1240px;margin:0 auto;padding:10px 20px;min-height:62px}
+#top .logo{font:400 28px/1 var(--mk);white-space:nowrap}
+#top .mid{flex:1;text-align:center;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top .code{font:700 22px/1 var(--num);letter-spacing:.06em;background:#fff;border-radius:4px;padding:7px 10px}
+
+.menu{position:absolute;right:20px;top:58px;z-index:30;background:#fff;border-radius:6px;padding:8px 16px;display:grid;justify-items:start;box-shadow:0 0 0 3px var(--ink)}
+
+/* 首頁 */
+.home{max-width:1240px;margin:0 auto;padding:26px 20px 60px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:44px;align-items:center;min-height:100dvh}
+.home svg{width:100%;height:auto;display:block;overflow:visible}
+.home .say{font:400 clamp(27px,3.1vw,38px)/1.35 var(--mk)}.home .say span{display:block}
+.home form{display:grid;gap:14px;margin-top:22px}
+.home .join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.home .join input{font:700 24px/1 var(--num);letter-spacing:.14em}
+.home .more{display:flex;gap:22px;flex-wrap:wrap}
+.home .how{margin-top:14px;font-size:15px;max-width:34em}
+.reel{transform-box:fill-box;transform-origin:center;animation:spin 5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* 主畫面 */
+#stage{max-width:1240px;margin:0 auto;padding:0 20px 36px;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:22px;align-items:start}
+body[data-v=home] #stage,body[data-v=final] #stage{position:absolute;left:-300vw;top:0;width:640px;height:400px;overflow:hidden}
+body[data-v=home] #top{display:none}
+/* 播放器只留一小格（YouTube 規定至少 200x200，而且不能遮），旁邊是歌名、轉盤、音量 */
+#window{background:var(--rub);color:#fff;border-radius:10px;padding:12px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px}
+#window .v{position:relative;width:200px;height:200px;overflow:hidden;background:#000;border-radius:3px}
+#window .v>*{position:absolute;inset:0;width:100%;height:100%;border:0}
+.face{height:100%;display:flex;flex-direction:column;gap:8px}
+.face .info{flex:1;display:flex;flex-direction:column;gap:3px;min-height:0;overflow:hidden}
+.face b{font:400 22px/1.28 var(--mk);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.face span{font-size:14px;color:#ece4d9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}.face em{font:700 22px/1.2 var(--num);font-style:normal;color:var(--y);margin-top:auto}
+.face svg{width:100%;max-width:190px;height:auto;display:block;flex:none}.face .reel{animation-play-state:paused}.face .run .reel{animation-play-state:running}
+.face .vol{font-size:14px;font-weight:700;flex:none}.face .vol input{height:30px;display:block;accent-color:var(--y)}
+.src summary{text-decoration:underline;text-underline-offset:4px}
+#art{display:none;background:var(--y);place-items:center}#art svg{height:94%;width:auto;max-width:96%}
+body[data-demo="1"] #art{display:grid}body[data-demo="1"] #yt{visibility:hidden}
+#below{margin-top:14px}
+body[data-v=lobby] #stage,body[data-v=bank] #stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+body[data-v=game]{--left:clamp(380px,29vw,440px)}
+body[data-v=game] #top>div{max-width:1400px}
+body[data-v=game] #stage{max-width:1400px;grid-template-columns:var(--left) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"win below" "side below";gap:14px 22px;height:calc(100dvh - 62px);min-height:500px;padding-bottom:16px}
+body[data-v=game] #stage>section:first-child{display:contents}
+body[data-v=game] #window{grid-area:win}body[data-v=game] #below{grid-area:below;margin:0;align-self:stretch}
+body[data-v=game] #side{grid-area:side;align-self:stretch;overflow-y:auto;padding:4px 4px 0 14px;margin:-4px -4px 0 -14px;scrollbar-width:thin}
+body[data-v=game] .face .info{display:none}body[data-v=game] .face{justify-content:space-between}
+body[data-v=game] #below>div{height:100%;display:flex;flex-direction:column}
+body[data-v=game] .board{flex:1;display:flex;flex-direction:column;overflow-x:clip}
+body[data-v=game] .picks{margin-top:14px}body[data-v=game] .pick{min-height:min(40dvh,330px);grid-template-rows:auto auto 1fr}body[data-v=game] .pick em{align-self:end}body[data-v=game] .pick b{font-size:clamp(24px,2.3vw,34px)}
+body[data-v=game] .lyr{margin-top:auto}body[data-v=game] .strip{margin-bottom:auto}
+
+/* 磁帶與空格 */
+.strip{position:relative;container-type:inline-size;min-height:min(150px,18dvh);display:grid;align-items:center;padding:12px 0}
+.strip svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.strip path{fill:none;stroke:var(--tape);stroke-width:26;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.strip path.hi{stroke:var(--tape2);stroke-width:2}
+.strip .tangle{opacity:0}.strip.jam .tangle{opacity:1}.strip.jam .flat{opacity:0}
+.strip.jam svg{animation:shake .38s linear 1}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.boxes{--b:clamp(27px,calc((100cqw - 40px)/var(--n) - 6px),min(76px,9.2dvh));position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 20px}
+.box{min-width:var(--b);height:calc(var(--b)*1.16);padding:0 4px;display:grid;place-items:center;background:#fff;border-radius:3px;font:400 calc(var(--b)*.62)/1 var(--mk);box-shadow:0 0 0 2px var(--ink)}
+.box.on{background:#ffe9a3}.box.shown{color:var(--teal)}.box.right{background:var(--teal);color:#fff}.box.unk{background:#ffffffb8;color:#8b8078}
+
+/* 歌詞板 */
+.board{background:#fff;border-radius:6px;padding:0 0 6px;border-top:14px solid var(--teal);container-type:inline-size}
+.song{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;background:#fff;padding:10px 18px 4px;border-radius:4px}
+.song b{font:400 21px/1.25 var(--mk)}.song span{font-size:15px}.song em{margin-left:auto;font:700 20px/1 var(--num);font-style:normal}
+.lyr{padding:4px 18px 2px;display:grid;gap:2px}
+.lyr p{font:400 clamp(20px,min(4.5dvh,4.6cqw),46px)/1.42 var(--mk);text-align:center;color:transparent;background:linear-gradient(90deg,var(--red) var(--p),var(--ink) var(--p));-webkit-background-clip:text;background-clip:text;width:fit-content;max-width:100%;margin:0 auto;opacity:.62}
+.lyr p.now{opacity:1}
+.box.star{color:var(--ink)}.box.ans{background:#ffe9a3}.box.gp{margin-left:.9em}
+
+/* 狀態和操作 */
+.state{display:flex;align-items:center;gap:14px}
+.state .t{flex:1;font:400 clamp(20px,2.1vw,26px)/1.3 var(--mk)}
+.state .t small{display:block;font:500 15px/1.5 var(--ui)}
+.clock{display:flex;align-items:center;gap:10px;flex:none;width:150px}
+.clock b{font:700 46px/1 var(--num);min-width:1.05em;text-align:right}
+.clock i{flex:1;height:14px;background:#fff;border-radius:2px;overflow:hidden;display:block}
+.clock u{display:block;height:100%;background:var(--red)}
+.dock{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center;align-content:start;padding-top:12px;min-height:178px}
+.dock .state{grid-column:1/-1;min-height:54px}
+.dock .main{display:grid;gap:10px}
+.dock .main:last-child{grid-column:1/-1}
+.dock .tools{display:grid;grid-auto-flow:column;grid-auto-columns:104px;gap:10px}
+.dock .tools .key{min-height:66px;padding:7px 6px;line-height:1.25;font-size:16px}
+.dock .tools small{display:block;font-weight:500;font-size:13px;opacity:.86}
+.dock .mini{display:none}
+.dock.bare .state,.dock.nx .state,.dock.nx .main:last-child{grid-column:auto}.dock.bare .main{display:contents}.dock.nx .main .key{min-width:180px;min-height:62px;font-size:19px}
+.buzz{min-height:92px;font:400 42px/1 var(--mk);border-radius:10px;width:100%;box-shadow:0 8px 0 var(--red2);letter-spacing:.04em}
+.buzz:active:not(:disabled){transform:translateY(6px);box-shadow:0 2px 0 var(--red2)}
+.buzz.wait,.buzz.wait:disabled{background:#a8323a;color:#ffd9d9}.buzz:disabled{background:#c9545b;color:#fff;box-shadow:0 8px 0 #9d3a41}.buzz.lit{animation:lit .5s steps(2) infinite}
+@keyframes lit{50%{background:#ff3b45}}
+.buzz small{display:block;font:500 15px/1.4 var(--ui);letter-spacing:0;margin-top:5px}
+.ans{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.ans input{font:400 26px/1.2 var(--mk);min-height:62px;border-color:var(--red)}
+.ans.ghost{position:fixed;left:0;bottom:0;width:10px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:10px}
+.pick{appearance:none;border:0;text-align:left;cursor:pointer;background:#fff;border-radius:8px;padding:14px 16px 12px;display:grid;gap:4px;align-content:space-between;min-height:148px;border-top:16px solid var(--c);box-shadow:0 5px 0 var(--y2);touch-action:manipulation}
+.pick:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--y2)}
+.pick b{font:400 24px/1.25 var(--mk)}.pick span{font-size:15px}.pick em{font:700 21px/1.1 var(--num);font-style:normal;margin-top:8px}
+.pick:disabled{cursor:default;opacity:1}
+
+/* 帶架：每人一卷，露出側標 */
+.rack{display:grid;gap:7px}
+.spine{display:flex;align-items:center;gap:10px;background:#fff;border-radius:4px;min-height:48px;padding-right:8px;position:relative;transition:transform .18s}
+.spine .tag{align-self:stretch;width:44px;flex:none;display:grid;place-items:center;background:var(--c);color:#fff;border-radius:4px 0 0 4px;font:400 21px/1 var(--mk)}
+.spine .nm{flex:1;font:400 19px/1.2 var(--mk);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spine .nm small{display:block;font:500 13px/1.3 var(--ui);overflow:hidden;text-overflow:ellipsis}
+.spine.act{transform:translateX(-14px);box-shadow:0 0 0 4px var(--red)}
+.spine.off .nm,.spine.off .tag{opacity:.45}
+.spine .pop{position:absolute;right:86px;top:-14px;background:var(--ink);color:#fff;border-radius:6px;padding:5px 11px;font-weight:700;font-size:15px;z-index:3;white-space:nowrap}
+.cnt{display:flex;gap:2px;flex:none}
+.cnt i{font:700 23px/30px var(--num);width:17px;text-align:center;background:var(--rub);color:#fff;border-radius:2px}
+.cnt.neg i:first-child{background:var(--red)}
+.shouts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.shouts button{appearance:none;border:2px solid var(--ink);background:none;border-radius:99px;min-height:44px;padding:4px 14px;font-weight:700;font-size:15px;cursor:pointer}
+.ctl{display:flex;gap:4px 16px;flex-wrap:wrap;margin-top:10px;font-size:15px}
+
+/* 開房等人 */
+.big{font:700 clamp(54px,8vw,76px)/1 var(--num);letter-spacing:.08em}
+.seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.teams{display:grid;gap:10px}
+.team{border-left:14px solid var(--c);background:#fff;border-radius:4px;padding:8px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-height:56px}
+.chip{background:#f3efe9;border-radius:4px;padding:4px 11px;font:400 18px/1.5 var(--mk)}
+.chip.me{background:var(--ink);color:#fff}
+.set{display:grid;gap:16px}
+.opt{display:grid;gap:7px}.opt>span{font-weight:700;font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{appearance:none;border:2px solid var(--ink);background:#fff;border-radius:5px;min-height:44px;padding:5px 14px;font-weight:700;font-size:15px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg button:disabled{opacity:.4;cursor:default}
+details>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+details[open]>summary{margin-bottom:8px}
+.stack{display:grid;gap:16px}
+.stack.tight{gap:10px}
+
+/* 歌詞本 */
+.list{max-height:min(56vh,520px);overflow-y:auto;background:#fff;border-radius:6px;overscroll-behavior:contain}
+.list button{appearance:none;display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;border:0;border-bottom:1px solid #e9e2d8;background:none;padding:10px 14px;min-height:46px;cursor:pointer}
+.list button:hover{background:#fff4cf}.list button b{font:400 18px/1.35 var(--mk)}.list button span{font-size:14px;color:#5d4c3d}
+.list button i{margin-left:auto;flex:none;font-style:normal;font-size:14px;font-weight:700;color:#5d4c3d}.list button i.ok{color:var(--teal)}.list button i.wait{color:var(--red)}
+.bar{display:flex;align-items:center;gap:10px}.bar .key{flex:none;padding:8px 14px}.time{font:700 26px/1 var(--num);flex:none;min-width:2.6em;text-align:right}
+.lines{margin:0;padding:0;list-style:none;max-height:min(38vh,330px);overflow-y:auto;background:#fff;border-radius:6px;overscroll-behavior:contain;position:relative}
+.lines li{font:400 19px/1.4 var(--mk);padding:8px 14px;border-bottom:1px solid #eee7dd}.lines li span{display:inline-block;width:3.6em;font:700 16px/1 var(--num);color:#6b5a49}
+.lines li.now{background:var(--ink);color:#fff}.lines li.now span{color:#fff}.lines li.past{color:#7b6c5d}
+.lines.pickable li{padding:0}.lines button{appearance:none;border:0;background:none;width:100%;text-align:left;font:inherit;color:inherit;padding:9px 14px;min-height:44px;cursor:pointer}
+.tapkey{min-height:96px;font:400 26px/1.3 var(--mk);touch-action:none}.tapkey small{display:block;font:500 15px/1.4 var(--ui)}
+.filekey{position:relative;display:grid;place-items:center;cursor:pointer;overflow:hidden}.filekey input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+#below .board{margin:0}
+
+/* 結算：一張 J-card */
+.final{max-width:1080px;margin:0 auto;padding:10px 20px 60px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:26px;align-items:start}
+.final .win{font:400 clamp(38px,5.4vw,64px)/1.12 var(--mk);word-break:keep-all;overflow-wrap:anywhere}
+.jcard{background:#fff;border-radius:4px;padding:20px 22px;border-top:20px solid var(--teal)}
+.jcard h2{margin-bottom:8px}.jcard li{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid #d9d0c4}
+.jcard li>div{flex:1}.jcard b{font:400 19px/1.3 var(--mk)}.jcard small{display:block;font-size:14px;color:#5d4c3d}
+.jcard li>span{font-weight:700;font-size:15px;text-align:right;max-width:44%}
+
+#toast{pointer-events:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:50;background:var(--ink);color:#fff;border-radius:6px;padding:12px 18px;font-weight:700;max-width:min(560px,calc(100vw - 32px));box-shadow:0 0 0 3px var(--y)}
+#toast:empty{display:none}
+
+.rack.many{gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}.rack.many .spine{min-height:42px;gap:7px}.rack.many .tag{width:30px;font-size:16px}.rack.many .nm{font-size:16px}.rack.many .cnt i{font-size:18px;line-height:25px;width:13px}.rack.many .act{transform:none}
+@media (max-height:720px){body[data-v=game] .rack{gap:5px}body[data-v=game] .spine{min-height:40px}body[data-v=game] .shouts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}body[data-v=game] .shouts button{flex:none}}
+@media (max-width:900px),(max-height:500px){
+  .home{grid-template-columns:minmax(0,1fr);gap:20px;padding:18px 18px 40px;align-items:start;min-height:0}
+  .home svg{max-width:min(430px,46dvh);margin:0 auto}#lyr{height:152px}
+  #stage,body[data-v=lobby] #stage,body[data-v=bank] #stage{grid-template-columns:minmax(0,1fr);padding:0;gap:0}
+  #window{border-radius:0;padding:0;gap:0}#window .v{border-radius:0}#face{padding:10px 16px 6px 14px;height:200px;overflow:hidden}.face svg,body[data-v=game] .face svg{display:none}body[data-v=game] .face .info{display:flex}.face b{font-size:20px;-webkit-line-clamp:4}#toast{top:254px}
+  #below,#side{padding:0 16px}#below{margin-top:10px}#side{padding-top:14px;padding-bottom:30px}
+  #top>div{padding:4px 16px;min-height:46px;gap:10px}#top .logo{font-size:22px}#top .mid{font-size:14px;text-align:right}#top .code{font-size:18px;padding:5px 7px}#top .key{min-height:38px;padding:4px 12px}.menu{right:16px;top:46px}
+  .picks{grid-template-columns:minmax(0,1fr);gap:11px}.pick{min-height:0;border-top:0;border-left:16px solid var(--c);grid-template-columns:minmax(0,1fr) auto;padding:11px 14px}
+  .pick em{grid-row:1/3;grid-column:2;align-self:center;margin:0;text-align:right}.pick b,.pick span{grid-column:1}
+  body[data-v=game] #stage{height:auto;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"win" "below" "side";padding:0;gap:0}
+  body[data-v=game] #below{margin-top:8px}body[data-v=game] #below>div{height:auto;display:block}
+  body[data-v=game] #side{overflow:visible;margin:0;padding:12px 16px calc(200px + env(safe-area-inset-bottom))}
+  body[data-v=game] .board{display:block;overflow:visible}body[data-v=game] .board>.song{display:none}body[data-v=game] .lyr{padding-top:6px}body[data-v=game] .picks{margin-top:10px}body[data-v=game] .pick{min-height:0;grid-template-rows:none}body[data-v=game] .pick em{align-self:center}body[data-v=game] .pick b{font-size:22px}
+  .board{border-top-width:8px;padding-bottom:4px}.song{padding:5px 12px 0;flex-wrap:nowrap;gap:8px}.song b,.song span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.song b{font-size:19px;flex:0 1 auto}.song span{font-size:14px;flex:0 9 auto}.song em,.song button{flex:none}
+  .lyr{padding:2px 12px;gap:1px}.lyr p{font-size:clamp(18px,5.2vw,23px)}
+  .strip{min-height:70px;padding:6px 0}.strip path{stroke-width:18}.boxes{--b:clamp(26px,calc((100cqw - 36px)/var(--n) - 5px),52px);gap:5px;padding:0 16px}
+  .rack{grid-template-columns:repeat(2,minmax(0,1fr))}.final .rack{grid-template-columns:minmax(0,1fr)}
+  body[data-v=game] .spine{min-height:42px;gap:7px}body[data-v=game] .spine .tag{width:30px;font-size:16px}body[data-v=game] .spine .nm{font-size:16px;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15}body[data-v=game] .spine .nm small{-webkit-line-clamp:1}
+  body[data-v=game] .cnt i{font-size:18px;line-height:25px;width:13px}.spine.act{transform:none}
+  .dock{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:20;background:var(--y);min-height:0;padding:8px 16px calc(13px + env(safe-area-inset-bottom));border-top:3px solid var(--ink);gap:8px 12px}
+  .dock .state{min-height:0}.state .t{font-size:20px}.state .t small{font-size:14px;line-height:1.4}.clock{width:112px}.clock b{font-size:34px}.clock i{height:12px}
+  .dock .tools{grid-auto-columns:78px}.dock .tools .key{min-height:72px;font-size:15px}.dock.bare .tools .key{min-height:56px}
+  .dock.nx .main .key{min-width:120px;min-height:52px;font-size:17px}
+  .dock.mine{gap:7px;padding-top:6px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}.dock.mine .main,.dock.mine .tools,.dock.mine .mini{grid-column:1/-1}
+  .dock.mine .tools{grid-auto-columns:minmax(0,1fr)}.dock.mine .tools .key{min-height:42px;padding:3px}.dock.mine .tools small{display:inline;margin-left:7px}
+  .dock.mine .mini{display:block;background:#fff;border-radius:6px;padding:4px 8px}.mini p{font:400 16px/1.3 var(--mk);text-align:center;color:#5d4c3d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini .strip{min-height:0;padding:4px 0}.mini .strip svg{display:none}.mini .boxes{--b:clamp(20px,calc((100cqw - 8px)/var(--n) - 5px),36px);padding:0;gap:4px}
+  .dock.mine .clock b{font-size:28px}.ans{gap:9px}.ans input{min-height:52px;font-size:22px;padding:6px 11px}.ans .key{padding:8px 15px}
+  .buzz{min-height:76px;font-size:36px}
+  .final{grid-template-columns:minmax(0,1fr);padding:4px 16px 40px}
+  .shouts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.shouts button{flex:none}
+  .bar{flex-wrap:wrap}.bar input{flex:1 1 100%;order:9}.bar .time{margin-left:auto}
+}
+/* 矮手機：星星那一排一定要看得到 */
+@media (max-width:900px) and (max-height:610px){body[data-v=game] #below{margin-top:4px}.strip{min-height:58px;padding:3px 0}.boxes{--b:clamp(26px,calc((100cqw - 36px)/var(--n) - 5px),44px)}.dock.go .state .t small{display:none}.dock.go .buzz{min-height:62px;font-size:29px}.dock.go .tools .key{min-height:60px}.buzz small{margin-top:1px;font-size:14px}}
+/* 手機橫放：影片在左，歌詞在右，操作列一整排 */
+@media (max-height:500px) and (min-width:560px){
+  body[data-v=game] #stage{grid-template-columns:200px minmax(0,1fr);grid-template-areas:"win below" "side side"}
+  body[data-v=game] #window{grid-template-columns:200px;align-self:start}body[data-v=game] #face{display:none}body[data-v=game] .board>.song{display:flex}#toast{top:60px}body[data-v=game] #below{margin-top:0;padding:0 14px}
+  .lyr p{font-size:20px}.dock{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.dock .state,.dock .main:last-child{grid-column:auto}.dock .buzz{min-height:60px;font-size:28px}.dock .buzz small{display:none}.dock .tools .key{min-height:58px}
+  .dock.mine{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto}.dock.mine .main,.dock.mine .tools{grid-column:auto}.dock.mine .tools{grid-auto-columns:64px}.dock.mine .tools small{display:none}
+}
+@media (max-width:350px){.face b{font-size:17px;-webkit-line-clamp:3}#face{padding:8px 10px 4px}body[data-v=game] #top .logo{display:none}#top .mid{text-align:left!important}body[data-v=game] .rack{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body data-v="home">
+<div id="toast" role="status"></div>
+<header id="top"></header>
+<main>
+  <div id="full"></div>
+  <div id="stage">
+    <section>
+      <div id="window"><div class="v"><div id="yt"></div><div id="art"></div></div><div id="face"></div></div>
+      <div id="below"></div>
+    </section>
+    <section id="side"></section>
+  </div>
+</main>
+<noscript>這個遊戲需要開啟 JavaScript。</noscript>
+
+<!-- 內建歌單。一行一位歌手：歌手|歌名=YouTube影片ID,歌名=影片ID。# 開頭是年代。想加歌直接照格式加。 -->
+<script type="text/plain" id="songs">
+#90
+黃品源|你怎麼捨得我難過=oMDj9L44LZM
+陳淑樺|滾滾紅塵=qVm3GdOd2P8,明明白白我的心=kxu1Oqc3m-8
+黃鶯鶯|哭砂=p4YkHQrPt2I
+齊秦|愛情宣言=6a1WFYbiZ6U
+陳昇|把悲傷留給自己=7f6305MkDsI
+李宗盛|凡人歌=mfQel3jxK-g,鬼迷心竅=wF0kCGbuVT4,當愛已成往事=IKA47rEDVSs
+葉蒨文|瀟灑走一回=KZ8Hxm2W5Ts
+優客李林|認錯=STn-xzn1634
+杜德偉|情人=iXqIb2KOC3M
+王傑|忘記你不如忘記自己=8bd76jGM7II,一場遊戲一場夢=B2S1EngkjQk
+林憶蓮|傷痕=qCXTF6pQQR0,為你我受冷風吹=ZD57Fv_V74s
+張清芳|加州陽光=fbRd8bczEq0
+孟庭葦|冬季到台北來看雨=7FmPOAvHS7Y
+張雨生|大海=EXaLvBGqQww,最愛的人傷我最深=bM70w2VT0So,口是心非=QAmsnJQEb20
+周華健|讓我歡喜讓我憂=vqTXMw9zdto,花心=IZ8-K3YPVN0,風雨無阻=HUvDaKBcA44,其實不想走=JelK9gLVMVM,朋友=6lbPgfKK7m4
+鄭智化|水手=P1JUS4emI2s
+萬芳|猜心=i6BHvcY-Hv0,新不了情=Dw-R85AcN_w
+剛澤斌|妳在他鄉=m8_4Mi2-H_Y
+張宇|用心良苦=O211TLekHUc,一言難盡=xkDC4n-ZEWY,曲終人散=OfpWrDHPAcA,月亮惹的禍=1YJ8wSH6HBU,雨一直下=JdDPVmfETy8
+邰正宵|九百九十九朵玫瑰=HhxlPwBfmho,千紙鶴=YxTE3FxQHTw
+成龍、周華健、黃耀明、李宗盛|真心英雄=Ea9I6SKahnk
+蘇芮|牽手=wJNHRweW5WE
+張信哲|過火=SrD36rogSjc,太想愛你=hG4-xzaDv40
+張學友|一路上有你=IgvK6sqGFtI,一千個傷心的理由=Yl9sIjmaZP8,情書=VZz1e1dI3k4
+辛曉琪|領悟=nTXbAwMKgbY,味道=EuO3xI0KfZA
+趙詠華|最浪漫的事=VmeM46a3IDc
+王菲|我願意=4Ah5gsjXVgo,紅豆=5wmfXve11rM
+巫啟賢|太傻=8lBJOeLoSJI
+伍佰|浪人情歌=OPkqtboFFYI,挪威的森林=gPpZJlE0Ca8
+劉若英|為愛癡狂=cYchjzfQ2RU,很愛很愛你=3znMCsScCxo
+那英|白天不懂夜的黑=KheDK8lO0Qc,征服=jrLil3-x_9Y
+任賢齊|心太軟=ZSWeurc1yMw,傷心太平洋=b1SRjGmgA54,對面的女孩看過來=6aosRlnxg9I
+范曉萱|健康歌=21u1_SRIkyI,氧氣=oS5740MN4t0
+許茹芸|如果雲知道=DOcb1-SD4Eo
+無印良品|掌心=EtepxIjzY7U
+蘇慧倫|Lemon Tree=HfdEk5RbzrA
+張惠妹|聽海=mLk61pfiHQ0,姊妹=OO60xtWjLRw,我可以抱你嗎=oj3NFUBO1U8
+莫文蔚|廣島之戀=iuz6QvKxGPw,陰天=tYWufUugeUc
+順子|回家=LnCRFNbhJkw
+動力火車|無情的情書=pPr8vkMAe9w,當=q4aPDcZXjGg
+陶喆|愛很簡單=s1nlIafxVYQ,普通朋友=3L3Me4JXVqE
+張震嶽|愛我別走=zPeMFCDPgKE,自由=_dsyAjwf620
+彭佳慧|相見恨晚=mVp6dRUI-sY,走在紅毯那一天=hhbvQPQjraY
+徐懷鈺|妙妙妙=34hd2867q8s
+李玟|Di Da Di=zUnkE09Yrv8
+周蕙|約定=Vd-mTkhiThI
+謝霆鋒|謝謝你的愛1999=Wmb8twEjlgg
+林志炫|單身情歌=QOPTkoK0MXI
+五月天|擁抱=lvDa3r1pNuE
+羅大佑|戀曲1990=GeNIpOsmEwA
+#00
+劉若英|後來=t0igPuDjYUE
+林憶蓮|至少還有你=pQlAWZLOpgo
+蕭亞軒|最熟悉的陌生人=C5mI0TqrJ-4,愛的主打歌=EHMm_ElRvMA
+任賢齊|天涯=FDeRzYjRGvY
+五月天|溫柔=nWb_X3ZJQjw,人生海海=yarOcdANK50,倔強=R2s-H_crYkc,知足=_o0oeyCtoFA,戀愛ing=iSkRGgYSQfY,突然好想你=GtDRcXtDg-4,你不是真正的快樂=hr8jWDyb1jg,孫悟空=fcYaBvBTYHs
+莫文蔚|忽然之間=h1tNw1aFzSM,盛夏的果實=N2d9vPacdmw
+范瑋琪|到不了=d8Vawln8Vt8,啟程=0frEqSA8uiI,可不可以不勇敢=yUuv5JDvFgA,最初的夢想=wGAmgmZg-48,如果的事=kQOgXPuluEY
+張惠妹|趁早=oufUB3LTjMQ,記得=qm3wIQWnXxg,人質=o4JrzNdpKw4,我要快樂=NilgON1msY8,如果你也聽說=xrUyk79DLbg
+周杰倫|星晴=sTNJsIcPSvE,可愛女人=87VUC4J_0Ps,安靜=1hI-7vj2FhE,開不了口=H7hpK6cm-6k,簡單愛=Y4xCVlyCvX4,愛在西元前=5XK2C9w6oVk,雙截棍=OR-0wptI_u0,半島鐵盒=duZDsG3tvoA,暗號=CYT9DPJdtS4,回到過去=MKNrnSsIwf8,晴天=DYptgVvkVLQ,東風破=qct0JLjaHDc,七里香=Bbp9ZaJD_eA,擱淺=YJfHuATJYsQ,藉口=KcK8WurGpEQ,夜曲=6Q0Pd53mojY,髮如雪=aaM7qG2ycjk,珊瑚海=kYhh1PpsOg4,聽媽媽的話=_B8RaLCNUZw,千里之外=ocDo3ySyHSI,菊花台=PdjbRvvJAzg,青花瓷=Z8Mqw0b9ADs,彩虹=WxZvXPTBC0A,給我一首歌的時間=wt0RKW3aC84,說好的幸福呢=mLFhTFiX0uM,稻香=sHD_z90ZKV0
+梁靜茹|如果有一天=K3o6SfwZq_w,勇氣=nDchQNPuA0k,無條件為你=XPD-0b66Wv4,分手快樂=lBNYpPmjH8M,寧夏=MmtVl9CssYE,可惜不是你=k_l7FVsqUyM
+鄭秀文|眉飛色舞=nf0Ljc1lVQs
+陶晶瑩|太委屈=gKu8G6av7Ac
+陳綺貞|還是會寂寞=ZsiN2YVrdmA,旅行的意義=0ZUo_HhB564
+周蕙|好想好好愛你=TUqKBTQizwA
+張學友|心如刀割=CA5CwZ4Nmnk
+孫燕姿|天黑黑=zi8z6RPYGV0,開始懂了=h5eRbbOnPRc,綠光=pztQtHvZkRc,我不難過=GDsyUtdS1YM,遇見=m4nu_F_9dWU,逆光=JCqJcK3v4q0
+F4|流星雨=ocTdA8NytIc
+周華健|有沒有一首歌會讓你想起我=p9lNpWa4OXU
+動力火車|忠孝東路走九遍=hFJAzTqYFHc
+S.H.E|戀人未滿=jL6D7rqk4SQ,熱帶雨林=M5Y9dandexU,美麗新世界=QDiSck_imgw,Super Star=gr5fNKK2FaA,波斯貓=wpq30k3cYFY,中國話=tCKGoND0pS0,五月天=SstOzs4y6Eg,安靜了=xChME6md5kg
+光良|第一次=rFsn1tzhcHk,童話=bBcp_ljCBGU
+王力宏|唯一=eb4Fe0IfPIw,愛的就是你=octliD74DlY,你不在=_OP1roi1_Fs,Forever Love=ULcmgv837MQ,心跳=w41gqTFYh08,落葉歸根=ElSO_8jo8yE
+江美琪|親愛的你怎麼不在身邊=H6E6XaVSYgY
+陳小春|我愛的人=ZeghG09iaNY,獨家記憶=K4i7UfFSr8k
+4 In Love|一千零一個願望=nQkybfMXPJU
+李聖傑|痴心絕對=7NIsBeVRAgk,手放開=g7xmoYFFduk,最近=azOIvILpIW8
+黃品源|小薇=0mJVGdaGz6c
+戴佩妮|街角的祝福=L-YMr0cTH6s
+游鴻明|戀上另一個人=hMQQwevozfw,下沙=PVVIxQswUjI
+許紹洋|幸福的瞬間=IwPmpXVcH9U
+范逸臣|I Believe=dI5zpKaNR84,放生=0ivNMQauscc
+信樂團|死了都要愛=p-ehKBc9p9k
+周傳雄|黃昏=K9KN-ui9yQo,寂寞沙洲冷=a57dX74X5gM
+蔡依林|說愛你=_Y_mlCbfn_Y,看我七十二變=B94n5Lbj4aw,布拉格廣場=b7rGJMEEO2Q,倒帶=0_rNGZ9KmpY,就是愛=nwcHdFQ-fq8,天空=hmyEkTioX5E,日不落=1GA8z-Wliew,馬德里不思議=E7Tz8kWaGhA
+張韶涵|遺失的美好=sh4BwEDtRI0,歐若拉=dmwJaG-R1iM,隱形的翅膀=be2wvNFTLMc,親愛的那不是愛情=HwF1i_6Iwp8,不想懂得=YaJWn-Spxfc
+陳奕迅|十年=JM9rx_hN1Ko,你的背包=s3AmqV6VlE0
+張智成|凌晨三點鐘=tU82vcYSF9Q
+戴愛玲|對的人=fcLPFchVP9g
+林俊傑|江南=G97_rOdHcnY,一千年以後=m0z1XfphYzU,曹操=3J_bkgexrE8,小酒窩=h-woMj_Vt0A,背對背擁抱=7xgucJEqNDo
+王心凌|愛你=NAODcPQcy9U,睫毛彎彎=DPqQNJkf3W0,那年夏天寧靜的海=CN95VEQxfqo
+F.I.R. 飛兒樂團|Lydia=ZOHsd6Zk7DM,我們的愛=88D2-J_pk7A,千年之戀=5fTrPL5b4Lg,月牙灣=sZXE20ScmPY
+林依晨|孤單北半球=_C-MwjH6laM
+羅志祥|愛不單行=iBrOFd1wDuQ
+潘瑋柏|不得不愛=wuwbok3wlGE,快樂崇拜=p3CBaikDft0
+林隆璇|你那麼愛她=dy70lVVxhh4
+楊丞琳|曖昧=mebzXfWi87E,帶我走=KOLDiXnQC7Q,理想情人=2O2bBhjudXw
+蘇打綠|小情歌=in8NNzwFa-s,無與倫比的美麗=NA4otP-v6iI
+TANK|給我你的愛=9CInTGdSTf0,專屬天使=QdWRuFQZ8RI,非你莫屬=Cd9NzIlCWio,如果我變成回憶=FGsnxTkWZCU
+曹格|背叛=xHsSWiLsIRY
+卓文萱|梁山伯與茱麗葉=0NuKS4gK0Lw
+陶喆|今天你要嫁給我=WRwarsqzZ_M,愛我還是他=A6g2NPROeYY
+飛輪海|只對你有感覺=jS7zzyoixf8
+蔡健雅|達爾文=Z97zUBtHZGY,拋物線=yrAwLIcgPlY
+郭靜|我不想忘記你=K-xda8e2FLc,下一個天亮=AEUmLttrY5s,心牆=VhCRokYVF1I
+張震嶽|思念是一種病=9ei1PUmDz98
+方大同|愛愛愛=812omgU1tHs
+小宇|終於說出口=vqBIT0jErBs
+南拳媽媽|下雨天=uu0k4cQS7_8
+蕭敬騰|原諒我=yaDuOKA-NOg,王子的新衣=CGfZNAOkpkk,王妃=qnDlH_S4Fak
+李玖哲|想太多=fVtmLnmkrp4
+林宥嘉|神秘嘉賓=KTISbg9QQhg,說謊=ftfJRzW0MPo
+弦子|捨不得=1-XMhPbJPgU
+吳克群|為你寫詩=ayWNab6dQaY,大舌頭=8l3Q6cwR0FE
+品冠|疼你的責任=YeadWTlCMsE
+劉力揚|禮物=OeomzeIlgMQ
+丁噹|我愛他=QKb30DgwZ7Y
+藍又時|秘密=NFo8Popylio
+徐佳瑩|失落沙洲=Ie1KcGvBN_k,身騎白馬=VzXOT26_Da8
+黃小琥|沒那麼簡單=rmPHuvQoh0g
+黃鴻升|不屑=-t9M9m_731g
+A-Lin|以前，以後=FA34EqfX1nw
+梁文音|三個願望=zwr61OV3ihI
+By2|我知道=GhMktBrHk9I
+伍佰|你是我的花朵=FXg4LXsg14s
+蔡旻佑|我可以=FbQ3S9VOapM
+楊宗緯|洋蔥=78NED_I0lU0
+張懸|寶貝=KM8nLhUnozM
+#10
+田馥甄|小幸運=_sQSXwdtxlY,寂寞寂寞就好=DyFIzKYQQYE,還是要幸福=1CcQDuuhdXA,魔鬼中的天使=na_xv5iFt2Y,你就不要想起我=GsKbnsUN2RE
+鄧紫棋|光年之外=T4SimnaiktU,泡沫=mGeiABBB5f8,倒數=ma7r2HGqwXs,來自天堂的魔鬼=FWtbGkpdoP4,句號=7XlqcS6B7WA,再見=Lhel0tzHE08,多遠都要在一起=D9ksLn6hZ7Q
+林俊傑|修煉愛情=LWV-f6dMN3Q,可惜沒如果=vsBf_0gDxSM,不為誰而作的歌=gd38-X3HpbM,她說=BocMPQv9brE,那些你很冒險的夢=iE0l8Tx62DE,學不會=27R6ZavdzzQ,偉大的渺小=JwjBbWQs71k
+周杰倫|告白氣球=JbAhrqKVAFw,說了再見=KKsioz-zaZY,明明就=UBySINroNkw,算什麼男人=A5gkaDGDYQQ,煙花易冷=COMHDRqAvYE,手寫的從前=TMB6-YflpA4,等你下課=QQucPUfXUQQ,說好不哭=HK7SPnGSxLM,不該=_VxLOj3TB5k
+五月天|派對動物=Fn7NLWHJw4s,後來的我們=pd3eV-SG23E,乾杯=qX2GsMj7154,傷心的人別聽慢歌=xWTiOqJqkk0,我不願讓你一個人=38lcQsEMGrk
+周興哲|以後別做朋友=Ew4VvF0DPMc,你，好不好=wSBXfzgqHtE,怎麼了=Y2ge3KrdeWs,如果雨之後=gdGdO6KjF1I,永不失聯的愛=WJK8486VjfU
+蕭敬騰|只能想念你=VEYVQmgWsIg
+蘇打綠|喜歡寂寞=AUv4_lsYb6U,我好想你=P_pyfLArjQg
+韋禮安|還是會=9dK9Krc4QNo,女孩=ZPALMaXLfIw,因為愛=d7YJ_fOcOks
+A-Lin|給我一個理由忘記=F5FlN-NBGo8,有一種悲傷=BRcudpJzy1I
+李榮浩|不將就=a9ot-Fa9KHk,年少有為=Dnj5Tcpev0Q,麻雀=2l4x_TvBKiw
+蔡依林|玫瑰少年=feOq6MWeUXA,大藝術家=bWx-vtCSg0w,PLAY我呸=c86t8hoVw8E,怪美的=-wIHmPAvMBo
+張惠妹|連名帶姓=qf09H2xFq2s
+徐佳瑩|尋人啟事=tp0tMGjylNQ
+楊丞琳|雨愛=oec9R5ypf-o,年輪說=anurOHpo0aY
+薛之謙|演員=XaN3kUz4KSw,醜八怪=mCdi-W2R_AY
+梁靜茹|愛久見人心=RkQy3NlG1eo
+八三夭|想見你想見你想見你=4iRupuNet3Q
+告五人|愛人錯過=6D79CYTxvOM
+高爾宣|Without You=HQDDlgGy2hg
+頑童MJ116|辣台妹=zJx6v_APhWA,幹大事=COS0pHrCi0k
+老王樂隊|我還年輕=NbNPJr_0tqA
+胡夏|那些年=KqjgLbKZ1h0
+林宥嘉|浪費=LTzy8NF3BDo,兜圈=Mqr-kjvXsk8
+丁噹|手掌心=7wvNwOPprBE
+白安|是什麼讓我遇見這樣的你=aVmZpcrQBU4
+畢書盡|Come Back To Me=CRJDQQXS4uE
+李佳薇|煎熬=L_GJWjwh3Dc,像天堂的懸崖=DgK0iOwJCa8,大火=33Jyd5E9zMw
+郁可唯|路過人間=FMl7GEaYwAE
+怕胖團|魚=Dnz-BTz9eDU
+蔡健雅|Letting Go=116OjLa1DwY
+莫文蔚|慢慢喜歡你=kqqraGvoqVs
+黃明志|漂向北方=qIF8xvSA0Gw
+MP魔幻力量|我還是愛著你=Oc_VUUE9MHo
+#20
+告五人|好不容易=caxiOmSWWEM,唯一=vxucCfcMFCk,帶我去找夜生活=W9Fq1HC_5hg
+韋禮安|如果可以=8MG--WuNW1Y
+盧廣仲|刻在我心底的名字=m78lJuzftcc
+周杰倫|Mojito=-biOGdYiF-I,最偉大的作品=1emA1EFsPMM,還在流浪=BSlMAJ7SkMA,紅顏如霜=APgx1k-2Tqc,粉色海洋=F_dGEjzRG_Y
+孫盛希|眼淚記得你=07hpRRx4xMg
+陳奕迅|孤勇者=Hlp8XD0R5qo
+黃明志|玻璃心=-Rp7UPbhErE
+鄧紫棋|唯一=xXr4Z7HAZCE,天空沒有極限=HcVZyUAUOy4
+Energy|星期五晚上=btPv0-d3NbE
+莫文蔚|這世界那麼多人=xLscpRjb8DI
+#tw
+江蕙|家後=KAntP2xs8FE,酒後的心聲=Y1H22SMnS5M,落雨聲=bV9o1UGVooQ
+蕭煌奇|末班車=bDZ2pcn_V4c
+翁立友|我問天=U2koFPvACWI
+王識賢|腳踏車=AFc8X6s0JSo
+施文彬|再會啦心愛的無緣的人=EqoQhUaLYsI
+金門王與李炳輝|流浪到淡水=9plPMDcD4dU
+茄子蛋|浪子回頭=x3bDhtuC5yk,浪流連=3Y0Ut5ozaKs,愛情你比我想的閣較偉大=0rp3pP2Xwhs
+玖壹壹|嘻哈庄腳情=JvkqZrYJUe8,打鐵=EZkW_75NK0c,癡情的男子漢=UdnSKw0wI8I
+盧廣仲|魚仔=ybfWYpYhTQQ
+美秀集團|捲菸=S4JLJVVjevI
+謝金燕|練舞功=EBBw4fBZRTg
+黃妃|追追追=tNo3LuZXA1w
+李英宏|台北直直撞=xwwMSXolD7U
+</script>
+
+<script async src="https://cdn.jsdelivr.net/npm/mqtt@5.16.1/dist/mqtt.min.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.29.5/dist/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/preact/standalone.umd.js" onerror="document.getElementById('full').textContent='程式庫載不進來，檢查網路後重新整理。'"></script>
+<script>
+'use strict';
+const {html,render,useState,useEffect,useLayoutEffect,useRef}=htmPreact;
+const $=s=>document.querySelector(s);
+const now=()=>Date.now();
+const rnd=n=>Math.floor(Math.random()*n);
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const uid=(n=8)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
+const store={
+  get(k,d){try{const v=localStorage.getItem('kadai.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('kadai.'+k,JSON.stringify(v))}catch(e){}},
+  del(k){try{localStorage.removeItem('kadai.'+k)}catch(e){}}};
+const Q=new URLSearchParams(location.search);
+
+/* ===== 歌單 =====
+   內建歌單在檔案最下面的 <script id="songs">，格式：歌手|歌名=YouTube影片ID,歌名=影片ID */
+const ERAS=[['90','80、90 年代'],['00','2000 年代'],['10','2010 年代'],['20','2020 年後'],['tw','台語'],['my','自己加的']],ERA=Object.fromEntries(ERAS);
+const SONGS=[];
+{let e='';for(const line of $('#songs').textContent.trim().split('\n')){
+  if(line[0]==='#'){e=line.slice(1).trim();continue}
+  const i=line.indexOf('|');if(i<0)continue;
+  for(const x of line.slice(i+1).split(',')){const k=x.lastIndexOf('=');SONGS.push({a:line.slice(0,i).trim(),t:x.slice(0,k).trim(),v:x.slice(k+1).trim(),e})}}}
+const mySongs=()=>store.get('songs',[]);
+const badNow=new Set();store.del('bad');   // 這次開網頁後播失敗的影片；重新整理就會再試
+const songKey=s=>s.t+'|'+s.a;
+const allSongs=()=>{const my=mySongs(),k=new Set(my.map(songKey));return[...my,...SONGS.filter(s=>!k.has(songKey(s)))].filter(s=>!badNow.has(s.v))};   // 自己加的版本優先
+const ytList=u=>{const m=String(u||'').match(/[?&]list=([\w-]{10,})/);return m&&!/[?&]v=[\w-]{11}|youtu\.be\//.test(u)?m[1]:null};
+const ytId=u=>{u=(u||'').trim();if(/^[\w-]{11}$/.test(u))return u;const m=u.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/);return m?m[1]:null};
+
+/* ===== 歌詞本（存在自己的瀏覽器） =====
+   歌詞由玩家自己貼。一首 = {v:影片, t:歌名, a:歌手, e:年代, pre:提早幾秒停, lines:[[秒, 那一句], …]} */
+const cleanSheet=x=>{
+  if(!x||!/^[\w-]{11}$/.test(x.v)||!Array.isArray(x.lines))return null;
+  const str=(v,n)=>String(v==null?'':v).slice(0,n);
+  const lines=x.lines.filter(l=>Array.isArray(l)&&Number.isFinite(+l[0])&&+l[0]>=0&&tok(l[1]).length).map(l=>[+(+l[0]).toFixed(2),str(l[1],80),...(l[2]?[1]:[])]).sort((a,b)=>a[0]-b[0]).slice(0,200);
+  return lines.length<3?null:{v:x.v,t:str(x.t,60),a:str(x.a,40),e:ERA[x.e]?x.e:'my',pre:clamp(+x.pre||.1,0,3),lines}};
+const book={
+  all:()=>Object.values(store.get('sheets',{})),
+  same:s=>book.get(s.v)||book.all().find(x=>songKey(x)===songKey(s))||null,   // 同一首歌可能換過音檔
+  get:v=>v===DEMO.v?DEMO:store.get('sheets',{})[v]||null,
+  put(x){const c=cleanSheet(x);if(!c)return false;const m=store.get('sheets',{});m[c.v]=c;store.set('sheets',m);return!!store.get('sheets',{})[c.v]},
+  del(v){const m=store.get('sheets',{});delete m[v];store.set('sheets',m)},
+  merge(l){let n=0;const m=store.get('sheets',{});for(const x of Array.isArray(l)?l:[]){const c=cleanSheet(x);if(c){m[c.v]=c;n++}}store.set('sheets',m);return n}};
+store.del('bank');
+const CREDIT=new RegExp('^\\s*(?:(?:[詞词曲鼓]|OP|SP|ISRC)[\\sA-Za-z&/]{0,24}|(?:填?作[詞词曲]|填[詞词]|[譜谱]曲|[詞词]曲|[編编][曲寫写]|[製制]作|[監监][製制]|演唱|主唱|原唱|歌手|[專专][輯辑]|[和合][聲声]|[電电木]?吉他|[貝贝]斯|[鍵键][盤盘]|[鋼钢]琴|弦[樂乐]|[錄录]音|混音|母[帶带]|[發发]行|出品|企[劃划]|[統统][籌筹]|lyrics?|music|composed|written|composer|lyricist|arranged|arranger|arrangement|producers?|produced|mixed|mixing|mastering|recording|guitars?|bass|drums?|piano|keyboards?|strings|backing|vocals?|program(?:ming)?)[^:：/]{0,28}?)\\s*(?:\\bby\\b|[:：/])|未[經经].{0,8}[許许]可|不得翻唱','i');
+const MARK=/^[（(【<\[]*\s*(?:music|[間间前尾]奏|repeat|rap|solo|chorus|verse|bridge|hook|副歌|主歌|[導导]歌|the end|end|[純纯]音[樂乐].*)\s*[\d*#]*\s*[）)】>\]]*\s*[:：]?$/i;   // 整行只是段落標記
+const DUET=/^[（(【]?\s*(?:男|女|合|合唱|[齊齐]唱?|all|both|rap)\s*(?:[）)】]\s*[:：]?|[:：])\s*/i;   // 對唱的「男：」「女：」拿掉，不然會算成一個字
+// 貼進來的歌詞：有 [分:秒] 時間碼就照時間碼，沒有就一行一句
+function parseLyrics(text,song){
+  const out=[];let off=0,hit=0;
+  for(const raw of String(text).replace(/\r/g,'').split('\n')){
+    const o=raw.match(/^\s*\[offset:\s*([+-]?\d+)\s*\]/i);if(o){off=+o[1]/1000;continue}
+    const ts=[...raw.matchAll(/\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g)].map(m=>+m[1]*60+ +m[2]+(m[3]?+('0.'+m[3]):0));
+    const t=raw.replace(/\[[^\]]*\]|<\d[^>]*>/g,'').replace(/\s+/g,' ').replace(/^[\s*#＊＃△▲☆★◎※♪♫]+/,'').replace(DUET,'').trim();
+    if(!t||!tok(t).length||CREDIT.test(t)||MARK.test(t))continue;
+    if(song&&!out.length&&t.includes(song.t)&&t.includes(song.a))continue;   // 第一行常常是歌名和歌手
+    if(ts.length){hit++;for(const x of ts)out.push([Math.max(0,x-off),t])}else out.push([null,t])}
+  const timed=hit>=3&&hit>=out.length*.5;
+  let l=timed?out.filter(x=>x[0]!=null).sort((a,b)=>a[0]-b[0]).filter((x,i,a)=>!i||x[0]-a[i-1][0]>.05):out.map(x=>[null,x[1]]);
+  return{timed,lines:l.slice(0,200)}}
+// 網路上找到的歌詞常是簡體，貼進來就順手轉成繁體（用到才載轉換表）
+const SIMP=/[们这谁说过见听让爱梦边还远转轻飞伤现实对开时间门问红绿风离难欢乐声话语记忆头脸]/g,isSimp=s=>(String(s).match(SIMP)||[]).length>=3;
+let conv=null;
+async function toTrad(s){
+  try{if(!conv){if(!window.OpenCC)await new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/cn2t.js';e.onload=ok;e.onerror=no;document.head.append(e);setTimeout(no,15000)});conv=OpenCC.Converter({from:'cn',to:'tw'})}
+    return conv(s).replace(/幹了(?![什甚啥些])/g,'乾了')}catch(e){return s}}   // 歌裡的「干了」多半是淚乾了、這杯乾了
+// 從一首歌裡挑一句來考：前面要有鋪陳，剛剛才唱過的不考
+function makeQ(sh,part,used,max=16){
+  const L=sh.lines,N=L.map(l=>tok(l[1]).map(base).join('')),cnt={};for(const n of N)cnt[n]=(cnt[n]||0)+1;
+  let c=[];
+  for(let i=1;i<L.length;i++){
+    const n=tok(L[i][1]).length,gap=L[i][0]-L[i-1][0];
+    if(n<3||n>16||gap<.8||gap>13||used.has(sh.v+':'+i))continue;
+    let j=i-1;while(j>0&&i-j<4&&L[i][0]-L[j-1][0]<=24)j--;
+    if(i-j<2&&L.length>8||N.slice(j,i).includes(N[i])||L[i][0]-L[j][0]<2)continue;
+    c.push({i,j,n,hook:cnt[N[i]]>1||!!L[i][2]})}
+  const s=c.filter(x=>x.n<=max);if(s.length)c=s;   // 秒數設得短就別考太長的
+  if(part==='hook'){const h=c.filter(x=>x.hook);if(h.length)c=h}
+  if(!c.length)return null;
+  const p=c[rnd(c.length)],w=L[p.i][1],nx=L[p.i+1];used.add(sh.v+':'+p.i);
+  return{q:uid(),v:sh.v,t:sh.t,a:sh.a,e:sh.e,w,len:p.n,lead:L.slice(p.j,p.i),s:Math.max(0,L[p.j][0]-1),x:Math.max(.4,L[p.i][0]-sh.pre),at:L[p.i][0],
+    n:nx&&nx[0]-L[p.i][0]<9?nx[0]+.15:L[p.i][0]+Math.min(8,2.5+p.n*.4)}}
+// 星星排列：每格幾個字母（中文是 0），以及哪一格前面要空一段
+function pattern(w){const pat=[],gap=[];for(const seg of String(w).split(/[\s，。、！？；：,.!?;:~～…—-]+/)){const t=tok(seg);if(!t.length)continue;if(pat.length)gap.push(pat.length);t.forEach(c=>pat.push(isWord(c)?c.length:0))}return{pat,gap}}
+
+/* ===== 比對答案 ===== */
+const SAME={'妳':'你','您':'你','祢':'你','她':'他','它':'他','牠':'他','祂':'他','臺':'台','裏':'裡','著':'着','麽':'麼','唸':'念','佔':'占','喫':'吃','峯':'峰','癡':'痴','啟':'啓','羣':'群','週':'周','迴':'回','畫':'劃','甚':'什',
+  // 簡轉繁容易轉錯的，兩種寫法都算對
+  '里':'裡','后':'後','隻':'只','祇':'只','衹':'只','幹':'乾','干':'乾','髮':'發','鬆':'松','準':'准','佈':'布','儘':'盡','纔':'才','複':'復','覆':'復','鍾':'鐘','係':'系','繫':'系','製':'制','曆':'歷','瞭':'了','捨':'舍','餘':'余','鬱':'郁','沖':'衝','游':'遊','採':'采','豔':'艷','嚐':'嘗','錶':'表','嘆':'歎','彷':'仿','彿':'佛'};
+// 拆成一格一格：中文一字一格，英文一個單字一格，標點空白不算
+const tok=s=>(String(s||'').normalize('NFKC').toLowerCase().match(/[a-z0-9]+(?:['’][a-z0-9]+)*|[\p{Script=Han}\p{Script=Bopomofo}\p{Script=Hiragana}\p{Script=Katakana}〇々]/gu)||[]).map(c=>c.replace(/’/g,"'"));
+const isWord=c=>/^[a-z0-9]/.test(c);
+const typed=s=>tok(s).filter(c=>!/^[\u3100-\u312f]/.test(c));   // 算打了幾個字時，還沒選字的注音不算
+// 顯示用：跟 tok 一樣的切法，但保留原本的大小寫
+const glyphs=s=>String(s||'').normalize('NFKC').match(/[A-Za-z0-9]+(?:['’][A-Za-z0-9]+)*|[\p{Script=Han}\p{Script=Bopomofo}\p{Script=Hiragana}\p{Script=Katakana}〇々]/gu)||[];
+const base=c=>SAME[c]||c;
+const RD=new Map();
+function sounds(c){
+  if(!window.pinyinPro)return new Set();
+  if(!RD.has(c)){let r=[];try{r=pinyinPro.pinyin(c,{multiple:true,toneType:'none',type:'array'})}catch(e){}
+    RD.set(c,new Set(r.map(x=>x.replace(/ü/g,'v'))))}
+  return RD.get(c)}
+function eq(a,b,lv){
+  a=base(a);b=base(b);if(a===b)return true;
+  if(isWord(a)||isWord(b))return isWord(a)&&isWord(b)&&a.replace(/'/g,'')===b.replace(/'/g,'');
+  if(lv==='strict')return false;
+  const A=sounds(a);for(const x of sounds(b))if(A.has(x))return true;
+  return false}
+// 對齊兩串字，回傳正解每一格有沒有被打對
+function align(A,B,lv){
+  const n=A.length,m=B.length,D=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=eq(A[i],B[j],lv)?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+  const ok=Array(m).fill(false);let i=0,j=0;
+  while(i<n&&j<m){if(eq(A[i],B[j],lv)&&D[i][j]===D[i+1][j+1]+1){ok[j]=true;i++;j++}else if(D[i+1][j]>=D[i][j+1])i++;else j++}
+  return ok}
+function judge(guess,truth,lv){
+  const A=tok(guess),B=tok(truth);
+  const ok=A.length===B.length?B.map((b,i)=>eq(A[i],b,lv)):align(A,B,lv);
+  const hit=ok.filter(Boolean).length,gap=Math.abs(A.length-B.length);
+  const miss=A.length===B.length?B.length-hit:Math.max(A.length,B.length)-hit;
+  return{ok:B.length>0&&(lv==='loose'&&B.length>=5?miss<=1&&gap<=1:miss===0),marks:ok}}
+const pts=n=>n==null||n<=5?100:n<=9?200:300;
+
+/* ===== 音效（現場合成，沒有任何取樣） ===== */
+let ac=null;const AC=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
+for(const e of['pointerup','keydown'])addEventListener(e,()=>{try{AC()}catch(x){}});   // 手機要在點擊的當下才准開聲音
+const sfx=(()=>{let c;
+  const tone=(f,t,d,type='square',g=.06,to)=>{const o=c.createOscillator(),v=c.createGain(),a=c.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,a);if(to)o.frequency.exponentialRampToValueAtTime(to,a+d);
+    v.gain.setValueAtTime(g,a);v.gain.exponentialRampToValueAtTime(.0001,a+d);o.connect(v).connect(c.destination);o.start(a);o.stop(a+d+.02)};
+  const hiss=(t,d,g=.08,f=1800)=>{const b=c.createBuffer(1,Math.ceil(c.sampleRate*d),c.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length);
+    const s=c.createBufferSource(),q=c.createBiquadFilter(),v=c.createGain();q.type='bandpass';q.frequency.value=f;v.gain.value=g;s.buffer=b;s.connect(q).connect(v).connect(c.destination);s.start(c.currentTime+t)};
+  const S={
+    click(){hiss(0,.03,.25,2600)},
+    jam(){tone(420,0,.34,'sawtooth',.05,48);hiss(.04,.3,.2,900)},
+    lit(){tone(1240,0,.09,'square',.05);tone(1240,.12,.14,'square',.05)},
+    buzz(){tone(196,0,.2,'sawtooth',.09);tone(294,0,.2,'square',.04)},
+    tick(){tone(900,0,.04,'square',.035)},
+    right(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.08,.2,'triangle',.13))},
+    wrong(){tone(170,0,.18,'sawtooth',.08,120);tone(130,.2,.36,'sawtooth',.08,70)},
+    end(){[392,523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.12,.26,'triangle',.12))}};
+  return n=>{try{c=AC();S[n]()}catch(e){}}})();
+
+/* ===== 示範曲 =====
+   〈送別〉：李叔同 1915 年填詞，曲調是 1868 年的美國老歌，都早就是公共財，所以可以直接附歌詞。
+   音樂是瀏覽器現場合成的，不用 YouTube。 */
+const BT=.74,IN=4;
+const DEMO={v:'demo-songbi',t:'送別',a:'李叔同 填詞，1915 年',e:'90',pre:.1,demo:true,
+  lines:['長亭外 古道邊','芳草碧連天','晚風拂柳笛聲殘','夕陽山外山','天之涯 地之角','知交半零落','一壺濁酒盡餘歡','今宵別夢寒'].map((w,i)=>[+((IN+i*8)*BT).toFixed(2),w])};
+const SCORE=(()=>{const D={'7,':-1,1:0,2:2,3:4,4:5,5:7,6:9,7:11,"1'":12},out=[],f=n=>349.23*2**(n/12);
+  const A="5:1 3:.5 5:.5 1':1.5 7:.5 6:1 1':1 5:2 5:1 2:.5 3:.5 4:1.5 7,:.5 1:4";
+  const mel=("5:1 3:.5 5:.5 1':2 6:1 1':1 5:2 5:1 1:.5 2:.5 3:1 2:.5 1:.5 2:4 "+A+" 6:1 1':1 1':2 7:1 6:.5 7:.5 1':2 6:.5 7:.5 1':.5 6:.5 6:.5 5:.5 3:.5 1:.5 2:4 "+A).split(' ');
+  let b=IN;for(const x of mel){const i=x.lastIndexOf(':'),d=+x.slice(i+1);out.push([b*BT,Math.min(d,3.4)*BT,f(D[x.slice(0,i)]),1]);b+=d}
+  const C={I:[0,7,4,7],F:[5,12,9,12],V:[-5,2,-1,2]};const ch='I I F I I I V V I I F I V V I I F F V I F I V V I I F I V V I I'.split(' ');
+  ['I','V'].concat(ch).forEach((c,h)=>C[c].forEach((n,k)=>out.push([(h*2+k*.5)*BT,.62*BT,f(n-12),0])));
+  return out.sort((x,y)=>x[0]-y[0])})();
+const Box={c:null,on:false,pos:0,t0:0,g:null,
+  time(){return this.on?this.pos+Math.max(0,this.c.currentTime-this.t0):this.pos},
+  play(at){this.stop();const c=this.c=AC();const g=this.g=c.createGain();g.gain.value=Deck.vol/100;g.connect(c.destination);
+    this.pos=at;this.t0=c.currentTime+.06;this.on=true;
+    for(const[t,d,f,lead]of SCORE){if(t+d*.5<at)continue;const s=this.t0+Math.max(0,t-at);
+      for(const[m,v,type]of lead?[[1,.2,'triangle'],[2,.05,'sine']]:[[1,.07,'sine']]){const o=c.createOscillator(),e=c.createGain();o.type=type;o.frequency.value=f*m;
+        e.gain.setValueAtTime(.0001,s);e.gain.exponentialRampToValueAtTime(v,s+.015);e.gain.exponentialRampToValueAtTime(v*.45,s+d*.8);e.gain.exponentialRampToValueAtTime(.0001,s+d+.25);o.connect(e).connect(g);o.start(s);o.stop(s+d+.3)}}},
+  stop(){if(!this.on)return;this.pos=this.time();this.on=false;const g=this.g;g.gain.setTargetAtTime(0,this.c.currentTime,.02);setTimeout(()=>g.disconnect(),250)}};
+
+/* ===== 錄放音機：整場只用同一個 YouTube 播放器 =====
+   iPhone 要使用者親手點過一次才准出聲，所以播放器不能中途重建。 */
+const Deck={
+  p:null,ready:false,live:false,guard:null,err:0,cur:null,jid:0,timer:0,job:null,vol:store.get('vol',70),slow:false,onlive:null,onerr:null,booted:false,moving:false,speed:1,raw:-1,rawAt:0,
+  boot(){if(this.booted)return;this.booted=true;
+    window.onYouTubeIframeAPIReady=()=>{
+      const l=allSongs(),first=this.queued?{v:this.queued[0]}:l[rnd(l.length)];this.yt=first.v;if(this.cur!==DEMO.v)this.cur=first.v;
+      const vars={playsinline:1,controls:0,rel:0,disablekb:1,fs:0,iv_load_policy:3,cc_load_policy:0,start:50};
+      if(/^http/.test(location.protocol))vars.origin=location.origin;
+      this.p=new YT.Player('yt',{width:'100%',height:'100%',videoId:first.v,playerVars:vars,events:{
+        onReady:()=>{this.ready=true;this.p.setVolume(this.vol);if(this.job&&!this.demo())this.go();else if(this.queued){const q=this.queued;this.queued=null;this.open(...q)}draw()},
+        onStateChange:e=>this.state(e.data),
+        onError:e=>{if(this.demo())return;this.err=e.data;clearInterval(this.timer);const j=this.job;this.job=null;this.onerr&&this.onerr(e.data,this.cur);if(j&&j.fail)j.fail(e.data);draw()}}})};
+    const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{toast('YouTube 載不進來，檢查一下網路或擋廣告外掛');this.booted=false};document.body.append(s)},
+  demo(){return this.cur===DEMO.v},
+  state(st){
+    if(st===1){if(this.demo())return this.p.pauseVideo();this.rawAt=performance.now();
+      this.moving=true;this.slow=false;if(!this.live){this.live=true;this.onlive&&this.onlive()}if(!this.job&&this.guard&&this.guard())this.hush()}
+    draw()},
+  setVol(v){this.vol=v;store.set('vol',v);if(this.ready)this.p.setVolume(v);if(Box.g)Box.g.gain.value=v/100},
+  // YouTube 的時間可能四分之一秒才更新一次，中間自己補，歌詞才會跟得順、停得準
+  time(){if(this.demo())return Box.time();
+    try{const r=this.p.getCurrentTime()||0,n=performance.now();if(r!==this.raw){this.raw=r;this.rawAt=n;return r}
+      return this.p.getPlayerState()===1?r+Math.min(.6,(n-this.rawAt)/1000*this.speed):r}catch(e){return 0}},
+  rate(x){if(this.speed===x)return;this.speed=x;try{this.p.setPlaybackRate(x)}catch(e){}},
+  dur(){if(this.demo())return 70*BT;try{return this.p.getDuration()||0}catch(e){return 0}},
+  playing(){if(this.demo())return Box.on;try{return this.p.getPlayerState()===1}catch(e){return false}},
+  // 從 from 播到 to 就停；停下來後呼叫 done
+  run(j){this.hush();this.job=j;this.jid++;this.err=0;this.slow=false;this.moving=false;if(j.v===DEMO.v||this.ready)this.go()},
+  go(){const j=this.job,id=this.jid;clearInterval(this.timer);this.rate(1);this.moving=false;this.began=performance.now();
+    if(j.v===DEMO.v){this.cur=j.v;Box.play(j.from);this.moving=true}
+    else{Box.stop();this.p.setVolume(this.vol);this.cur=j.v;
+      if(this.yt===j.v){this.p.seekTo(j.from,true);this.p.playVideo()}else{this.yt=j.v;this.p.loadVideoById({videoId:j.v,startSeconds:j.from})}}
+    this.timer=setInterval(()=>this.tick(id),25);draw()},
+  tick(id){
+    if(id!==this.jid||!this.job)return;const j=this.job,t=this.time();
+    if(this.demo()){if(t>=j.to)this.finish(id);return}
+    const st=this.p.getPlayerState(),age=performance.now()-this.began;
+    if(!this.moving&&age>4000&&!this.slow){this.slow=true;draw()}
+    if(!this.moving&&!(st===1&&age>1500))return;
+    if(st===0)return this.finish(id);
+    if(st===1&&t>=j.to-.04&&t<j.to+6)this.finish(id)},
+  finish(id){const j=this.job;clearInterval(this.timer);this.job=null;this.hush();j&&j.done&&j.done();draw();if(this.demo())return;
+    let n=0;const chk=setInterval(()=>{if(id!==this.jid||++n>8)return clearInterval(chk);if(this.playing())this.p.pauseVideo()},120)},
+  hush(){Box.stop();if(!this.demo())try{this.p.pauseVideo()}catch(e){}},
+  play(){if(this.demo())Box.play(Box.pos);else try{this.p.playVideo()}catch(e){}draw()},
+  seek(t){if(this.demo()){const on=Box.on;Box.stop();Box.pos=t;if(on)Box.play(t)}else try{this.p.seekTo(t,true)}catch(e){}},
+  stop(){this.jid++;clearInterval(this.timer);this.job=null;this.hush()},
+  free(){this.jid++;clearInterval(this.timer);this.job=null;this.slow=false},   // 交給使用者自己播（測音、對歌詞）
+  open(v,at=0,quiet){this.free();this.rate(1);Box.stop();this.err=0;this.cur=v;if(v===DEMO.v){Box.pos=at;return quiet||Box.play(at)}
+    if(!this.ready){this.queued=[v,at,quiet];return}
+    this.p.setVolume(this.vol);if(this.yt!==v){this.yt=v;quiet?this.p.cueVideoById({videoId:v,startSeconds:at}):this.p.loadVideoById({videoId:v,startSeconds:at})}else{this.p.seekTo(at,true);quiet?this.p.pauseVideo():this.p.playVideo()}}};
+setInterval(()=>{if(Deck.ready)Deck.time()},40);
+
+/* ===== 連線 =====
+   10 個人各自在家，手機網路常常不能直連，所以走公用的 MQTT 中繼站（免帳號）。
+   房號第一個字決定走哪一站；內容用房號加密，擋路人用，不是機密通道。 */
+const AZ='ACDEFGHJKLMNPQRTUVWXY3479';
+const BROKERS=Q.get('broker')?[[Q.get('broker')]]:[
+  ['wss://public.cloud.shiftr.io',{username:'public',password:'public'}],   // 走 443，宿網和手機網路最不會擋
+  ['wss://broker.emqx.io:8084/mqtt'],
+  ['wss://broker.hivemq.com:8884/mqtt'],
+  ['wss://test.mosquitto.org:8081/mqtt']];
+const newCode=b=>{const c=[...AZ].filter((_,i)=>i%BROKERS.length===b);return c[rnd(c.length)]+Array.from({length:4},()=>AZ[rnd(AZ.length)]).join('')};
+const fixCode=s=>(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);
+const enc=new TextEncoder(),dec=new TextDecoder();
+const sha=async s=>new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s)));
+class Net{
+  constructor(code,host,on){this.code=code;this.host=host;this.on=on;this.up=false;this.q=Promise.resolve();this.sq=Promise.resolve();this.dead=false}
+  async open(ms=8000){
+    if(!crypto.subtle)throw new Error('https');
+    for(let i=0;i<100&&!window.mqtt;i++)await new Promise(r=>setTimeout(r,80));   // 等連線程式庫載完
+    this.key=await crypto.subtle.importKey('raw',await sha('kadai-key:'+this.code),'AES-GCM',false,['encrypt','decrypt']);
+    const h=[...await sha('kadai-room:'+this.code)].slice(0,8).map(b=>b.toString(16).padStart(2,'0')).join('');
+    this.base='kadai/2/'+h;
+    const [url,opt]=BROKERS[Math.max(0,AZ.indexOf(this.code[0]))%BROKERS.length];
+    this.rx=this.base+(this.host?'/c':'/h');this.tx=this.base+(this.host?'/h':'/c');
+    return new Promise((ok,no)=>{
+      let done=false;const t=setTimeout(()=>{if(!done){done=true;this.close();no(new Error('timeout'))}},ms);
+      const c=this.c=mqtt.connect(url,{clientId:'kd'+uid(14),clean:true,keepalive:20,reconnectPeriod:1500,connectTimeout:ms,...opt});
+      c.on('connect',()=>c.subscribe(this.rx,{qos:1},err=>{if(err)return;
+        if(this.host&&!done)c.publish(this.rx,'probe');else{this.up=true;this.on({k:'up'})}
+        if(!this.host&&!done){done=true;clearTimeout(t);ok()}}));
+      c.on('message',(tp,buf)=>{const s=buf.toString();
+        if(s==='probe'){if(!done){done=true;clearTimeout(t);this.up=true;ok()}return}   // 房主先自己收發一次，確定這站真的通
+        this.q=this.q.then(()=>this.read(s)).then(m=>{if(m&&!this.dead)this.on(m)}).catch(()=>{})});
+      c.on('close',()=>{if(this.up){this.up=false;this.on({k:'down'})}});
+      c.on('error',()=>{})})}
+  async read(s){const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},this.key,b.slice(12))))}
+  send(m){const s=JSON.stringify(m);
+    this.sq=this.sq.then(async()=>{const iv=crypto.getRandomValues(new Uint8Array(12)),x=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},this.key,enc.encode(s)));
+      let o='';for(const b of iv)o+=String.fromCharCode(b);for(const b of x)o+=String.fromCharCode(b);
+      if(!this.dead)this.c.publish(this.tx,btoa(o),{qos:m.k==='ping'||m.k==='pong'?0:1})}).catch(()=>{})}
+  close(){this.dead=true;this.up=false;try{this.c.end(true)}catch(e){}}
+}
+
+/* ===== 房主引擎 =====
+   規則全部在房主的瀏覽器裡跑，其他人只送動作、收畫面狀態。 */
+const CFG={mode:'solo',sec:15,rounds:12,part:'hook',wrong:.5,judge:'sound',steal:1,tools:true};
+const COL=['#0b62ad','#c2410c','#00746b','#8b2f86','#7a4b2a','#b0126b','#4f7300','#4a4aa8','#007f9e','#52443a'];
+const MAX=10;
+const CAP={solo:[MAX,1],pair:[5,2],two:[2,5]};   // [隊數, 每隊上限]
+
+function Host(o){
+  const keep=store.get('cfg',{}),cfg={...CFG};for(const k in cfg)if(k in keep)cfg[k]=keep[k];if(o.solo)cfg.mode='solo';
+  const S=o.saved||{boot:uid(6),seq:0,code:o.code,phase:'lobby',cfg,players:[],teams:[],cats:{},pool:[],hist:[],rn:0,total:0,r:null,hold:false,last:-1,lastV:''};
+  const seen={};let T=0,B=0,W=0,cq=0,buzz=null,savedAt=0,dirty=true,dead=false,sheets={},need=[];
+  const P=id=>S.players.find(p=>p.id===id);
+  const team=i=>S.teams.find(t=>t.id===i);
+  const live=()=>S.players.filter(p=>p.on&&p.play);
+  const say=m=>{o.local(JSON.parse(JSON.stringify(m)));o.net&&o.net.send(m)};
+
+  function phase(p,ms,f){clearTimeout(T);S.phase=p;dirty=true;S.until=ms?now()+ms:0;S.span=ms||0;if(ms&&f)T=setTimeout(f,ms);cast()}
+  function cast(){if(!cq&&!dead)cq=setTimeout(()=>{cq=0;if(dead)return;say(view());if((dirty||now()-savedAt>700)&&!o.solo){dirty=false;savedAt=now();store.set('host',{at:now(),S})}},25)}
+  function view(){
+    const v={k:'s',boot:S.boot,seq:++S.seq,now:now(),code:S.code,host:o.me,phase:S.phase,until:S.until,span:S.span,hold:S.hold,cfg:S.cfg,rn:S.rn,total:S.total,players:S.players,teams:S.teams,demo:S.demo};
+    if(S.phase==='lobby'){const all=songs();v.songs=all.length;v.by={};for(const p of S.players)v.by[p.id]=(S.cats[p.id]||[]).length}
+    if(S.phase==='final')v.hist=S.hist;
+    const r=S.r;
+    if(r&&S.phase==='pick')v.r={ch:r.ch,cards:r.cards.map(q=>({q:q.q,t:q.t,a:q.a,e:q.e,n:q.len,p:pts(q.len)*(r.fin?2:1)})),fin:r.fin};
+    else if(r&&r.q){const q=r.q;
+      v.r={q:q.q,v:q.v,t:q.t,a:q.a,e:q.e,s:q.s,x:q.x,at:q.at,n:q.n,lead:q.lead,pat:r.pat,gap:r.gap,p:r.p,fin:r.fin,out:r.out,tries:r.tries,try:r.try,shown:r.shown,dbl:Object.keys(r.dbl).map(Number),
+        cur:r.cur,openAt:r.openAt,stop:Object.keys(r.stop).length,ans:S.phase==='reveal'?q.w:null,msg:r.msg}}
+    return v}
+  // 房裡每個人的歌詞本合在一起，同一首只算一次；自己有的優先用自己的
+  function songs(){const m={};for(const p of[...S.players].sort((a,b)=>(b.id===o.me)-(a.id===o.me)))if(p.on)for(const c of S.cats[p.id]||[]){const k=songKey(c);if(!m[k]&&!badNow.has(c.v))m[k]={...c,by:p.id}}return Object.values(m)}
+
+  /* --- 隊伍 --- */
+  function seat(){const [n,cap]=CAP[S.cfg.mode],c=i=>S.players.filter(p=>p.play&&p.team===i).length;
+    if(S.cfg.mode==='two')return c(1)<c(0)?1:0;   // 兩大隊：坐人少的那邊
+    for(let i=0;i<n;i++)if(c(i)<cap)return i;return 0}
+  function reseat(mix){const ps=S.players.filter(p=>p.play);const l=mix?shuffle(ps):ps;ps.forEach(p=>p.team=-1);l.forEach(p=>p.team=seat())}
+  function build(){
+    const by={};for(const p of S.players)if(p.play)(by[p.team]=by[p.team]||[]).push(p);
+    S.teams=Object.keys(by).map(Number).sort((a,b)=>a-b).map(i=>fresh(i,by[i]))}
+  function fresh(i,ps){return{id:i,name:S.cfg.mode==='two'?(i?'B 面':'A 面'):ps.map(p=>p.name).join('＋'),c:COL[i%COL.length],score:0,ok:0,ng:0,run:0,tools:{rew:1,hint:1,dbl:1},sub:S.cfg.mode==='two'?ps.map(p=>p.name).join('、'):''}}
+  const can=()=>S.teams.filter(t=>live().some(p=>p.team===t.id));
+
+  /* --- 開始：挑歌、跟有歌詞的人拿歌詞、系統自己挑要考的句子 --- */
+  function start(demo){
+    if(!live().length)return;
+    const all=songs();S.demo=!!demo;if(!demo&&!all.length)return say({k:'toast',m:'這間房還沒有歌詞，先加幾首，或按「試玩示範曲」'});
+    build();S.hist=[];S.rn=0;S.r=null;S.last=-1;S.lastV='';sheets={};store.set('cfg',S.cfg);
+    if(demo){sheets[DEMO.v]=DEMO;return begin()}
+    const pick=shuffle(all).slice(0,S.cfg.rounds+2);need=[];
+    for(const c of pick){const mine=book.get(c.v);if(mine&&c.by===o.me)sheets[c.v]=mine;else need.push(c)}
+    if(!need.length)return begin();
+    const ask={};for(const c of need)(ask[c.by]=ask[c.by]||[]).push(c.v);
+    phase('load',12000,begin);
+    for(const id in ask)say({k:'want',to:id,vs:ask[id]})}
+  function begin(){
+    const L=shuffle(Object.values(sheets)),used=new Set(),want=S.demo?4:S.cfg.rounds;S.pool=[];
+    for(let k=0;k<8&&S.pool.length<want+2;k++){let n=0;for(const sh of L){if(S.pool.length>=want+2)break;const q=makeQ(sh,S.cfg.part,used,{10:9,15:12}[S.cfg.sec]);if(q){S.pool.push(q);n++}}if(!n)break}
+    S.total=Math.min(want,S.pool.length);
+    if(!S.total){say({k:'toast',m:'這些歌詞挑不出能考的句子，多貼幾行再試'});S.phase='lobby';S.teams=[];return cast()}
+    next()}
+  function next(){
+    clearTimeout(W);clearTimeout(B);buzz=null;S.rn++;
+    if(S.rn>S.total||!S.pool.length)return finish();
+    const fin=S.total>=8&&S.rn>S.total-3,on=can();
+    let c=on.filter(t=>t.id!==S.last);if(!c.length)c=on;
+    const low=Math.min(...c.map(t=>t.score)),ch=(shuffle(c.filter(t=>t.score===low))[0]||S.teams[0]).id;S.last=ch;   // 分數最低的先選歌
+    const cards=[];for(const q of[...S.pool].sort((a,b)=>(a.v===S.lastV)-(b.v===S.lastV)))if(cards.length<3&&!cards.some(x=>x.v===q.v))cards.push(q);
+    S.r={ch,cards,fin};
+    if(cards.length===1)return play(cards[0]);
+    phase('pick',14000,()=>play(cards[rnd(cards.length)]))}
+  function play(q){
+    S.pool=S.pool.filter(x=>x.q!==q.q);S.lastV=q.v;const fin=S.r.fin;
+    S.r={q,...pattern(q.w),p:pts(q.len)*(fin?2:1),fin,out:[],tries:[],try:0,shown:{},dbl:{},stop:{},errs:{},cur:null,openAt:0};
+    phase('play',(q.x-q.s)*1000+26000,arm)}
+  function stopped(id){const r=S.r;if(S.phase!=='play'||r.stop[id])return;
+    const first=!Object.keys(r.stop).length;r.stop[id]=1;
+    if(live().every(p=>r.stop[p.id]||(!p.live&&!S.demo)))return arm();
+    if(first){clearTimeout(T);T=setTimeout(arm,9000)}
+    cast()}
+
+  /* --- 搶答：大家的燈同時亮，用「燈亮到按下」的毫秒數比快，不受網路快慢影響 --- */
+  function arm(){const r=S.r;if(Object.keys(r.stop).length)S.fails=0;r.cur=null;r.try++;buzz=null;clearTimeout(B);
+    const left=can().filter(t=>!r.out.includes(t.id));
+    if(!left.length)return reveal();
+    if(o.solo)return take({pid:o.me,team:left[0].id,ms:null});   // 一個人玩不用搶，停了就直接打
+    const wait=left.length>1?1200+rnd(1200):700;
+    r.openAt=now()+wait;phase('arm',wait+10000,()=>reveal('沒有人搶'))}
+  function hitBuzz(m){const r=S.r,p=P(m.id);
+    if(S.phase!=='arm'||m.rn!==S.rn||m.t!==r.try||!p||!p.play||r.out.includes(p.team)||!(m.ms>=0))return;
+    const b={pid:p.id,team:p.team,ms:m.ms};
+    if(buzz){if(!buzz.some(x=>x.pid===p.id))buzz.push(b);return}
+    buzz=[b];clearTimeout(T);B=setTimeout(()=>{const w=buzz.sort((a,b)=>a.ms-b.ms)[0];buzz=null;take(w)},700)}
+  function take(w){const r=S.r;if(r.dbl[w.team])team(w.team).tools.dbl=0;
+    r.cur={pid:w.pid,team:w.team,ms:w.ms==null?null:Math.round(w.ms),n:0,tip:''};r.text='';clock(S.cfg.sec*1000)}
+  function clock(ms){phase('answer',ms,()=>{clearTimeout(W);W=setTimeout(()=>answer(S.r.text||''),900)})}
+  function answer(text){const r=S.r;if(S.phase!=='answer')return;clearTimeout(W);
+    text=String(text||'').slice(0,60);const c=r.cur,j=judge(text,r.q.w,S.cfg.judge);
+    settle(c,text,j.ok);
+    if(j.ok)return reveal();
+    r.out.push(c.team);
+    j.marks.forEach((k,i)=>{if(k)r.shown[i]=glyphs(r.q.w)[i]});   // 打對的字留在帶子上
+    const more=r.tries.length<=S.cfg.steal&&can().some(t=>!r.out.includes(t.id))&&r.pat.some((_,i)=>!r.shown[i]);
+    if(!more)return reveal();
+    phase('oops',2600,arm)}
+  function settle(c,text,ok){const r=S.r,t=team(c.team);
+    let p=r.p;if(r.tries.length)p/=2;const dbl=!!r.dbl[c.team];if(dbl)p*=2;   // 補搶一半，加倍兩倍
+    const d=ok?p:-Math.round(p*S.cfg.wrong);
+    t.score+=d;ok?(t.ok++,t.run++):(t.ng++,t.run=0);
+    r.tries.push({pid:c.pid,name:(P(c.pid)||{}).name||'',team:c.team,text,ok,d,dbl,ms:c.ms})}
+  function reveal(msg){const r=S.r,q=r.q;clearTimeout(W);r.cur=null;if(msg)r.msg=msg;
+    S.hist.push({t:q.t,a:q.a,tries:r.tries.map(t=>({name:t.name,team:t.team,ok:t.ok,d:t.d,ms:t.ms}))});
+    phase('reveal',Math.min(14,q.n-q.x+1)*1000+3600,()=>{S.hold?(S.until=0,cast()):next()})}
+  function finish(){S.r=null;phase('final');if(!o.solo)store.del('host')}
+
+  /* --- 收動作 --- */
+  function recv(m){
+    if(dead||!m||!m.id)return;const id=m.id,p=P(id),r=S.r;
+    if(p){seen[id]=now();if(!p.on&&m.k!=='bye'){p.on=true;cast()}}
+    if(m.k==='hi'){const name=String(m.name||'').trim().slice(0,8)||'無名';
+      if(!p){
+        const old=S.players.find(x=>!x.on&&x.name===name&&x.id!==o.me);
+        if(old){old.id=id;old.on=true;old.live=false}
+        else if(S.players.length>=MAX)return say({k:'no',to:id,m:'這個房間滿 10 個人了'});
+        else{const n={id,name,play:true,on:true,live:false,team:-1};S.players.push(n);n.team=seat();
+          if(S.teams.length&&S.phase!=='lobby'){const t=team(n.team);if(!t)S.teams.push(fresh(n.team,[n]));else if(S.cfg.mode==='pair')t.name+='＋'+name;else t.sub+='、'+name}}}
+      else p.name=name;
+      seen[id]=now();return cast()}
+    if(!p)return m.k==='ping'?say({k:'who',to:id}):0;
+    switch(m.k){
+      case'ping':return say({k:'pong',to:id,c:m.c,h:now()});
+      case'bye':p.on=false;if(S.phase==='lobby')S.players=S.players.filter(x=>x!==p);else if(S.phase==='play')stopped(id);return cast();
+      case'live':if(!p.live){p.live=true;cast()}return;
+      case'say':return say({k:'say',id,m:String(m.m).slice(0,12)});
+      case'cat':S.cats[id]=(Array.isArray(m.l)?m.l:[]).filter(c=>c&&/^[\w-]{11}$/.test(c.v)).slice(0,400).map(c=>({v:c.v,t:String(c.t).slice(0,60),a:String(c.a||'').slice(0,40)}));return S.phase==='lobby'?cast():0;
+      case'sheet':{const sh=cleanSheet(m.sh);if(S.phase!=='load'||!sh)return;if(need.some(c=>c.v===sh.v)){sheets[sh.v]=sh;need=need.filter(c=>c.v!==sh.v);if(!need.length)begin()}return}
+      case'team':{const[n,cap]=CAP[S.cfg.mode];if(S.phase==='lobby'&&m.t>=0&&m.t<n&&S.players.filter(x=>x.play&&x.team===m.t).length<cap){p.team=m.t;cast()}return}
+      case'pick':if(S.phase==='pick'&&p.team===r.ch){const c=r.cards.find(q=>q.q===m.q);if(c)play(c)}return;
+      case'stop':if(r&&r.q&&m.q===r.q.q)stopped(id);return;
+      case'err':if(r&&r.q&&m.q===r.q.q&&S.phase==='play'){r.errs[id]=1;const n=Object.keys(r.errs).length;
+        if(id===o.me||n*2>=live().length){badNow.add(r.q.v);S.pool=S.pool.filter(q=>q.v!==r.q.v);S.fails=(S.fails||0)+1;
+          if(S.fails>=4){S.fails=0;act.again();return say({k:'toast',m:'連續 4 首都播不了，先回大廳按「換一首試聽」檢查 YouTube'})}
+          say({k:'toast',m:'「'+r.q.t+'」在外面不能播，換下一首'});S.rn--;S.total=Math.min(S.total,S.rn+S.pool.length);return next()}
+        stopped(id)}return;
+      case'buzz':return hitBuzz(m);
+      case'type':if(S.phase==='answer'&&r.cur&&m.rn===S.rn){const x=String(m.text||'').slice(0,60);
+        if(r.cur.pid===id){r.text=x;const n=typed(x).length;if(n!==r.cur.n){r.cur.n=n;cast()}}else if(r.cur.team===p.team){r.cur.tip=x;cast()}}return;
+      case'ans':if(S.phase==='answer'&&r.cur.pid===id&&m.rn===S.rn)answer(m.text);return;
+      case'tool':{const t=team(p.team);if(!S.cfg.tools||!t||!r||!r.q||!t.tools[m.t]||m.rn!==S.rn)return;
+        if(m.t==='dbl'){if((S.phase==='play'||(S.phase==='arm'&&now()<r.openAt))&&!r.out.includes(t.id)){r.dbl[t.id]=1;cast()}return}
+        if(S.phase!=='answer'||r.cur.pid!==id)return;
+        if(m.t==='hint'){const L=glyphs(r.q.w),left=shuffle(L.map((_,i)=>i).filter(i=>!r.shown[i])).slice(0,Math.min(2,Math.max(1,L.length-2)));left.forEach(i=>r.shown[i]=L[i]);t.tools.hint=0;cast()}
+        if(m.t==='rew'){t.tools.rew=0;clock(S.until-now()+6500)}return}}}
+
+  /* --- 房主才能按的 --- */
+  const act={
+    cfg(k,v){S.cfg[k]=v;if(k==='mode')reseat();store.set('cfg',S.cfg);cast()},
+    mix(){reseat(true);cast()},
+    play(on){const p=P(o.me);p.play=on;p.team=on?-1:0;if(on)p.team=seat();cast()},
+    start,
+    next(){if(S.phase==='reveal')next()},
+    drop(){if(['play','arm','answer','oops'].includes(S.phase)){clearTimeout(B);buzz=null;reveal('房主跳過這題')}},
+    hold(){S.hold=!S.hold;if(!S.hold&&S.phase==='reveal'&&!S.until)return next();cast()},
+    end(){finish()},
+    again(){S.phase='lobby';S.r=null;S.teams=[];S.hist=[];S.rn=0;S.until=0;S.demo=false;clearTimeout(T);clearTimeout(W);clearTimeout(B);S.players=S.players.filter(p=>p.on);cast()},
+    kick(id){S.players=S.players.filter(p=>p.id!==id);say({k:'no',to:id,m:'房主把你移出房間了'});cast()}};
+  const I=setInterval(()=>{for(const p of S.players){if(p.id===o.me)continue;const on=now()-(seen[p.id]||0)<14000;if(p.on&&!on){p.on=false;if(S.phase==='play'&&live().length&&live().every(x=>S.r.stop[x.id]||!x.live))arm()}}
+    if(S.phase==='lobby')S.players=S.players.filter(p=>p.on||now()-(seen[p.id]||0)<40000);
+    cast()},3500);
+  if(o.saved){for(const p of S.players){seen[p.id]=now();p.live=false}if(S.phase==='load')S.phase='lobby';if(!['lobby','final'].includes(S.phase))setTimeout(()=>{S.rn=Math.max(0,S.rn-(S.phase==='reveal'?0:1));next()},2500)}
+  cast();
+  return{S,recv,act,stop(){dead=true;clearInterval(I);[T,B,W].forEach(clearTimeout)}}}
+
+/* ===== 每個人自己的畫面 ===== */
+const G={view:'home',tool:false,s:null,off:0,rtt:1e9,net:null,host:null,code:null,solo:false,link:'off',heard:0,pops:{},busy:'',joinErr:'',lit:false,early:0,sent:'',draft:[],menu:false,
+  me:{id:(()=>{try{let i=sessionStorage.getItem('kadai.id');if(!i)sessionStorage.setItem('kadai.id',i=uid());return i}catch(e){return uid()}})(),name:store.get('name','')}};
+let toastT=0;
+function toast(m,ms=3800){const e=$('#toast');e.textContent=m;clearTimeout(toastT);toastT=setTimeout(()=>e.textContent='',ms)}
+const isHost=()=>!!G.host;
+const me=()=>G.s&&G.s.players.find(p=>p.id===G.me.id);
+const teamOf=i=>G.s.teams.find(t=>t.id===i);
+const nameOf=id=>(G.s.players.find(p=>p.id===id)||{}).name||'有人';
+const send=m=>{m.id=G.me.id;if(G.host)G.host.recv(m);else if(G.net)G.net.send(m)};
+const localT=t=>t-G.off;
+const you=()=>G.s.cfg.mode==='solo'?'你':'你們';
+const wide=()=>matchMedia('(min-width:901px) and (min-height:501px)').matches;
+// 歌詞一次露幾句：螢幕矮就少露一點，星星那排永遠要看得到
+const rows=()=>{const h=innerHeight,w=innerWidth;return h<=500&&w>=560?2:w>900?(h<570?3:4):clamp(Math.floor((h-(h<=610?458:508))/30),2,4)};
+const mmss=t=>{t=Math.max(0,t);return Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0')};
+const sendCat=()=>send({k:'cat',l:book.all().map(x=>({v:x.v,t:x.t,a:x.a}))});   // 只報歌名，歌詞等開場才傳
+
+/* --- 收到房主的狀態 --- */
+function onMsg(m){
+  if(m.k==='up'){G.link='on';if(!G.host){send({k:'hi',name:G.me.name});sendCat()}return draw()}
+  if(m.k==='down'){G.link='down';return draw()}
+  if(m.k==='no'){if(m.to===G.me.id){leave();G.joinErr=m.m;draw()}return}
+  if(m.k==='who'){if(m.to===G.me.id){send({k:'hi',name:G.me.name});sendCat()}return}
+  if(m.k==='want'){if(m.to===G.me.id)m.vs.forEach((v,i)=>setTimeout(()=>{const x=book.get(v);if(x)send({k:'sheet',sh:x})},i*140));return}
+  if(m.k==='toast')return toast(m.m);
+  if(m.k==='pong'){if(m.to!==G.me.id)return;const r=now()-m.c;if(r<G.rtt+30){G.off=m.h+r/2-now();G.rtt=Math.min(G.rtt,r)}return}
+  if(m.k==='say'){G.pops[m.id]={m:m.m,at:now()};setTimeout(draw,2700);return draw()}
+  if(m.k!=='s')return;
+  const old=G.s;if(old&&old.boot===m.boot&&m.seq<=old.seq)return;
+  G.heard=now();if(!G.host&&G.rtt===1e9)G.off=m.now-now();
+  G.s=m;const p=me();if(Deck.live&&p&&!p.live&&now()-(G.lv||0)>1500){G.lv=now();send({k:'live'});if(!G.host)sendCat()}   // 房主重整過就再報一次
+  effects(old,m);draw()}
+function effects(a,b){
+  const r=b.r,o=a&&a.r,p=a&&a.phase,q=b.phase;
+  if(q!==p||(r&&r.q)!==(o&&o.q)){
+    if(q!=='lobby')G.tool=false;
+    if(q==='play'){G.draft=[];Deck.run({v:r.v,from:r.s,to:r.x,done:()=>{if(G.s&&G.s.phase==='play')sfx('jam');send({k:'stop',q:r.q})},fail:()=>send({k:'err',q:r.q})})}
+    else if(q==='reveal'&&r.x)Deck.run({v:r.v,from:Math.max(0,r.x-.4),to:r.n});
+    else if(q==='pick'||q==='final'||(q==='lobby'&&p&&p!=='lobby'))Deck.stop();
+    else if((q==='arm'||q==='answer')&&p==='play'&&Deck.job){Deck.stop();Deck.seek(r.x)}}
+  if(r&&r.tries&&r.tries.length&&(!o||!o.tries||r.tries.length>o.tries.length)&&p)sfx(r.tries[r.tries.length-1].ok?'right':'wrong');
+  if(q==='answer'&&p!=='answer'&&!G.solo)sfx('buzz');
+  if(q==='final'&&p!=='final'&&p)sfx('end');
+  if(q==='arm'&&(p!=='arm'||r.try!==o.try)){G.lit=false;G.early=0;G.sent='';const k=b.rn+'.'+r.try;
+    clearTimeout(G.litT);G.litT=setTimeout(()=>{if(!G.s||G.s.phase!=='arm'||G.s.rn+'.'+G.s.r.try!==k)return;G.lit=true;G.litAt=performance.now();sfx('lit');draw()},Math.max(0,localT(r.openAt)-now()))}
+  if(q!=='arm')G.lit=false}
+
+/* --- 開房、加入、離開 --- */
+Deck.onlive=()=>{G.tf=0;G.noYT=false;if(G.s)send({k:'live'})};
+Deck.guard=()=>!!G.s&&['arm','answer','oops'].includes(G.s.phase);   // 停住的時候點影片也不會偷播
+Deck.onerr=code=>{
+  if(G.s&&G.s.phase==='lobby'&&!G.tool){badNow.add(Deck.cur);G.tf=(G.tf||0)+1;if(G.tf<3){toast('這首不能播，換一首');testSong()}else{G.tf=0;G.noYT=true;draw()}}
+  else if(tooling())toast(code===100?'這首已經下架或不公開，換一首':'這首的版權方不開放在外面播，換一首')};
+const tooling=()=>G.s?G.s.phase==='lobby'&&G.tool:G.view==='bank';
+const testSong=()=>{const l=allSongs();Deck.open(l[rnd(l.length)].v,50)};
+function saveName(){G.me.name=(G.me.name||'').trim().slice(0,8);store.set('name',G.me.name);return G.me.name}
+async function openRoom(saved){
+  if(!saved&&!saveName()){toast('先填暱稱');return $('#nick').focus()}
+  sfx('click');G.busy='正在接線…';G.joinErr='';draw();
+  const order=saved?[null]:BROKERS.map((_,i)=>i);
+  for(const i of order){
+    const code=saved?saved.code:newCode(i);
+    const net=new Net(code,true,m=>{if(G.net!==net)return;m.k==='up'||m.k==='down'?onMsg(m):G.host&&G.host.recv(m)});
+    try{await net.open(7000)}catch(e){net.close();if(e.message==='https'){G.busy='';G.joinErr='多人連線需要 https 網址。放上 GitHub Pages 之類的地方就可以。';return draw()}continue}
+    if(saved){const mine=saved.players.find(p=>p.name===G.me.name)||saved.players[0];if(mine){G.me.id=mine.id;try{sessionStorage.setItem('kadai.id',mine.id)}catch(e){}}}
+    G.net=net;G.link='on';G.code=code;G.busy='';enter(code);
+    G.host=Host({code,net,me:G.me.id,local:onMsg,saved});
+    if(!saved||!G.host.S.players.length)send({k:'hi',name:G.me.name});
+    sendCat();return draw()}
+  G.busy='';G.joinErr=saved?'接不回原本的房間，重新開一間吧。':'四個中繼站都連不上。換個網路（例如手機熱點）再試一次。';draw()}
+async function joinRoom(raw){
+  const code=fixCode(raw);if(!saveName()){toast('先填暱稱');return $('#nick').focus()}
+  if(code.length!==5){toast('房號是 5 個字');return $('#code').focus()}
+  sfx('click');G.busy='正在進房…';G.joinErr='';draw();
+  const net=new Net(code,false,m=>G.net===net&&onMsg(m));G.net=net;   // 離開以後才到的訊息一律不理
+  try{await net.open(10000)}catch(e){net.close();G.net=null;G.busy='';G.joinErr=e.message==='https'?'多人連線需要 https 網址。':'連不上這間房。確認房號，或換個網路再試。';return draw()}
+  G.code=code;
+  for(let i=0;i<14&&!G.s&&G.net===net;i++){if(i%4===0)send({k:'hi',name:G.me.name});await new Promise(r=>setTimeout(r,500))}
+  if(G.net!==net)return;   // 房間滿了或被移出，訊息已經顯示
+  G.busy='';
+  if(!G.s){net.close();G.net=null;G.code=null;G.joinErr='找不到房間 '+code+'。請房主確認房號，而且他的分頁要開著。';return draw()}
+  sendCat();enter(code);draw()}
+function soloGame(demo){if(!saveName())G.me.name='我';sfx('click');G.solo=true;enter('');G.host=Host({solo:true,me:G.me.id,local:onMsg});send({k:'hi',name:G.me.name});sendCat();if(demo)G.host.act.start(true);draw()}
+function enter(code){Deck.boot();G.tool=false;if(code)history.replaceState(null,'','#'+code);wake();
+  clearInterval(G.pingT);if(!G.solo&&code)G.pingT=setInterval(()=>{if(!G.host)send({k:'ping',c:now()});draw()},4000);if(!G.host&&code)for(let i=1;i<5;i++)setTimeout(()=>send({k:'ping',c:now()}),i*350)}
+function leave(){if(G.s&&!G.host)send({k:'bye'});clearInterval(G.pingT);if(G.host){G.host.stop();store.del('host')}
+  const n=G.net;if(n)setTimeout(()=>n.close(),300);Deck.stop();Object.assign(G,{s:null,net:null,host:null,code:null,solo:false,view:'home',tool:false,menu:false,link:'off',busy:'',off:0,rtt:1e9});history.replaceState(null,'',location.pathname+location.search);draw()}
+async function wake(){try{await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&G.s){wake();if(!G.host)send({k:'ping',c:now()})}});
+addEventListener('beforeunload',e=>{if(G.host&&!G.solo&&G.s&&G.s.players.length>1){e.preventDefault();e.returnValue=''}});
+
+/* ===== 元件 ===== */
+const useTick=(ms,on=true)=>{const[,f]=useState(0);useEffect(()=>{if(!on)return;const i=setInterval(()=>f(x=>x+1),ms);return()=>clearInterval(i)},[ms,on])};
+const Seg=({v,opts,on,off})=>html`<div class="seg">${opts.map(([k,t,d])=>html`<button type="button" key=${k} aria-pressed=${String(v===k)} disabled=${off||d} onClick=${()=>{sfx('click');on(k)}}>${t}</button>`)}</div>`;
+const Opt=({t,children})=>html`<div class="opt"><span>${t}</span>${children}</div>`;
+function Clock({until,span,beep}){useTick(100);const l=Math.max(0,localT(until)-now()),n=Math.ceil(l/1000);const last=useRef(99);
+  useEffect(()=>{if(beep&&n<=3&&n>0&&n!==last.current)sfx('tick');last.current=n},[n]);
+  return html`<div class="clock" role="timer"><b>${n}</b><i><u style=${`width:${clamp(l/(span||1)*100,0,100)}%`}></u></i></div>`}
+function Count({n}){const s=String(Math.abs(n)).padStart(n<0?3:4,'0');return html`<span class=${'cnt'+(n<0?' neg':'')} role="img" aria-label=${n+' 分'}>${[...(n<0?'-'+s:s)].map((c,i)=>html`<i key=${i}>${c}</i>`)}</span>`}
+
+function Tape({plain}){   // 那卷卡住的帶子
+  const hub=x=>html`<g class="reel"><circle cx=${x} cy="196" r="27" fill="#fff"/><circle cx=${x} cy="196" r="15" fill="#261c14"/>${[0,60,120,180,240,300].map(a=>html`<rect x=${x-3} y="172" width="6" height="11" fill="#261c14" transform=${`rotate(${a} ${x} 196)`}/>`)}</g>`,f="'LXGW Marker Gothic','Noto Sans TC',sans-serif";
+  const d="M196 392C150 440 60 420 74 452S250 476 262 440 172 402 208 462 380 470 392 430 300 420 330 462 520 486 560 446 470 412 500 456 640 470 668 452";
+  return html`<svg viewBox=${plain?'0 0 660 414':'0 0 660 480'} role="img" aria-label=${plain?'示範曲的卡帶':'一卷卡帶，磁帶從下面跑出來纏成一團'}>
+    ${!plain&&html`<path d=${d} fill="none" stroke="#5a3623" stroke-width="13" stroke-linecap="round"/><path d=${d} fill="none" stroke="#8a5a3c" stroke-width="2"/>`}
+    <rect x="20" y="14" width="620" height="386" rx="20" fill="#3a3632"/><path d="M150 400l22-74h316l22 74z" fill="#1f1c19"/>
+    ${[[42,36],[618,36],[42,378],[618,378]].map(([x,y])=>html`<circle cx=${x} cy=${y} r="7" fill="#1f1c19"/>`)}${[222,438].map(x=>html`<circle cx=${x} cy="366" r="11" fill="#ffc914"/>`)}<rect x="308" y="354" width="44" height="22" rx="3" fill="#ffc914"/>
+    <rect x="52" y="40" width="556" height="270" rx="10" fill="#fff"/><path d="M52 246h556v20H52z" fill="#d4202a"/><path d="M52 270h556v12H52z" fill="#00746b"/><path d="M52 286h556v14a10 10 0 0 1-10 10H62a10 10 0 0 1-10-10z" fill="#ffc914"/>
+    <text x="78" y="122" font-family=${f} font-size="82" fill="#261c14">${plain?'送別':'卡帶！'}</text>
+    <text x="582" y="82" text-anchor="end" font-family=${f} font-size="26" fill="#261c14">${plain?'示範曲':'A 面'}</text><text x="582" y="116" text-anchor="end" font-family=${f} font-size="22" fill="#261c14">${plain?'1915 年':'1 到 10 人'}</text>
+    <rect x="160" y="148" width="340" height="96" rx="12" fill="#261c14"/><circle cx="222" cy="196" r="44" fill="#5a3623"/><circle cx="438" cy="196" r="33" fill="#5a3623"/><path d="M258 222h148" stroke="#5a3623" stroke-width="5"/>${hub(222)}${hub(438)}</svg>`}
+
+// 播放器旁邊的面板：歌名、轉盤、音量
+function track(){const s=G.s,r=s&&s.r;
+  if(r&&r.q)return[r.t,r.a,(r.tries.length&&s.phase!=='reveal'?`補搶 ${r.p/2}`:r.p)+' 分'];
+  if(r&&r.cards)return['選歌中','',''];
+  if(tooling()&&B.song)return[B.song.t,B.song.a,''];
+  const x=Deck.live&&allSongs().find(x=>x.v===Deck.cur);return x?[x.t,x.a,'']:['','','']}
+function Face(){useTick(300);const[v,setV]=useState(Deck.vol),[t,a,p]=track(),hub=x=>html`<g class="reel"><circle cx=${x} cy="32" r="13" fill="#fff"/><circle cx=${x} cy="32" r="7" fill="#1f1c19"/>${[0,60,120,180,240,300].map(k=>html`<rect x=${x-1.6} y="20.4" width="3.2" height="5.4" fill="#1f1c19" transform=${`rotate(${k} ${x} 32)`}/>`)}</g>`;
+  return html`<div class="face"><div class="info">${t&&html`<b>${t}</b>`}${a&&html`<span>${a}</span>`}${p&&html`<em>${p}</em>`}</div>
+    <svg viewBox="0 0 170 64" class=${Deck.playing()?'run':''} aria-hidden="true"><rect width="170" height="64" rx="10" fill="#1f1c19"/><circle cx="48" cy="32" r="25" fill="#8a5a3c"/><circle cx="122" cy="32" r="19" fill="#8a5a3c"/>${hub(48)}${hub(122)}</svg>
+    <label class="vol">音量<input type="range" min="0" max="100" value=${v} aria-label="音量" onInput=${e=>{setV(+e.target.value);Deck.setVol(+e.target.value)}}/></label></div>`}
+
+function Home(){
+  const hash=fixCode(location.hash.slice(1)),sv=store.get('host'),back=sv&&now()-sv.at<3*3600e3&&sv.S&&sv.S.cats&&sv.S.phase!=='final'?sv.S:null;
+  const [code,setCode]=useState(hash);
+  return html`<div class="home"><${Tape}/>
+    <div><h1 class="say"><span>歌詞跟著音樂跑，</span><span>唱到星星就換你接。</span></h1>
+      <p class="how">歌會停在星星那一句前面，一顆星一個字。最快按下紅鍵的人作答，打對加分，打錯或時間到就扣分。</p>
+      <form onSubmit=${e=>{e.preventDefault();code?joinRoom(code):openRoom()}}>
+        ${!code&&html`<button type="button" class="key wht" onClick=${()=>soloGame(true)}>先試玩 30 秒示範曲</button>`}
+        <input id="nick" type="text" maxlength="8" placeholder="你的暱稱" aria-label="你的暱稱" autocomplete="nickname" value=${G.me.name} onInput=${e=>G.me.name=e.target.value}/>
+        <div class="join"><input id="code" type="text" maxlength="5" placeholder="房號" aria-label="房號" autocapitalize="characters" autocomplete="off" spellcheck="false" value=${code} onInput=${e=>{const v=fixCode(e.target.value);e.target.value=v;setCode(v)}}/>
+          <button class=${'key '+(code?'red':'')} disabled=${!!G.busy||!code}>加入房間</button></div>
+        <button type="button" class=${'key '+(code?'':'red')} disabled=${!!G.busy} onClick=${()=>openRoom()}>${G.busy||'開新房間'}</button>
+        ${location.protocol==='file:'&&html`<p class="warn">直接點開檔案的話，YouTube 不讓播。把這個檔案放到網站上（例如 GitHub Pages）再開。</p>`}
+        ${G.joinErr&&html`<p class="warn" role="alert">${G.joinErr}</p>`}
+        ${back&&!G.busy&&html`<button type="button" class="key wht" onClick=${()=>openRoom(back)}>回到我剛剛開的房間 ${back.code}</button>`}
+        <div class="more"><button type="button" class="txt" onClick=${()=>{sfx('click');Deck.boot();G.view='bank';draw()}}>歌詞本（${book.all().length} 首能玩）</button><button type="button" class="txt" onClick=${()=>soloGame()}>一個人玩</button></div>
+      </form></div></div>`}
+
+function Top(){const s=G.s;if(!s&&G.view==='home')return null;const a=G.host&&G.host.act,game=s&&!['lobby','load','final'].includes(s.phase);
+  const mid=!s||G.tool?'歌詞本':s.phase==='lobby'||s.phase==='load'?(G.solo?'一個人玩':'等人到齊'):s.phase==='final'?'結算':wide()?`第 ${s.rn} 首，共 ${s.total} 首`:`第 ${s.rn}/${s.total} 首`;
+  return html`<div><span class="logo">卡帶！</span><span class="mid">${G.link==='down'?'連線斷了，正在重連…':s&&!G.host&&now()-G.heard>11000?'等房主回來…':mid}</span>${s&&s.code&&html`<span class="code" aria-label="房號">${s.code}</span>`}
+    ${a&&game&&html`<button class="txt" aria-expanded=${String(G.menu)} onClick=${()=>{G.menu=!G.menu;draw()}}>選單</button>`}
+    ${G.tool?html`<button class="key" onClick=${()=>{G.tool=false;Deck.stop();draw()}}>回大廳</button>`:html`<button class="txt" onClick=${()=>{if(!s||s.phase==='lobby'||s.phase==='final'||G.solo||G.sure>now()-4000)leave();else{G.sure=now();toast(G.host?'再按一次就會關掉整個房間':'再按一次就離開')}}}>${s?'離開':'回首頁'}</button>`}
+    ${a&&game&&G.menu&&html`<div class="menu"><button class="txt" onClick=${()=>{G.menu=false;a.drop();draw()}}>跳過這題</button><button class="txt" onClick=${()=>{G.menu=false;a.hold();draw()}}>${s.hold?'改回自動下一首':'公布答案後先停住'}</button><button class="txt" onClick=${()=>{G.menu=false;a.end();draw()}}>現在就結算</button></div>`}</div>`}
+
+/* --- 等人、設定 --- */
+function Share(){const url=location.origin+location.pathname+location.search+'#'+G.s.code;
+  const copy=()=>navigator.clipboard.writeText(url).then(()=>toast('邀請連結複製好了，貼給朋友'),()=>toast(url,9000));
+  return html`<div class="card stack tight"><div class="big" aria-label="房號">${G.s.code}</div><div class="row"><button class="key red" onClick=${copy}>複製邀請連結</button>${navigator.share&&html`<button class="key wht" style="box-shadow:0 0 0 2px var(--ink)" onClick=${()=>navigator.share({title:'卡帶！',text:'來接歌詞，房號 '+G.s.code,url}).catch(()=>{})}>傳給朋友</button>`}</div></div>`}
+function Sound(){useTick(500);
+  return html`<div class="stack tight"><div class="row"><button class=${'key '+(Deck.live?'':'red')} disabled=${!Deck.ready} onClick=${()=>{G.noYT=false;if(!Deck.live&&!Deck.demo()){Deck.seek(50);return Deck.play()}G.tf=0;Deck.playing()?Deck.stop():testSong()}}>${!Deck.ready?'播放器載入中…':Deck.live?(Deck.playing()?'停止':'換一首試聽'):'測試聲音'}</button></div>
+    ${G.noYT&&html`<p class="warn" role="alert">連續 3 首都播不了，通常是擋廣告外掛或網路擋住 YouTube。先關掉外掛或換個網路，再按一次。</p>`}
+    <p class="note">${Deck.live?'聲音沒問題了。':'每個人都要先測一次，瀏覽器才准自動放歌。沒反應的話，直接點播放器那一小格。'}</p></div>`}
+const RULE={mode:{solo:'個人',pair:'兩人一組',two:'兩大隊'},part:{hook:'副歌優先',all:'整首都考'},judge:{strict:'每個字都要對',sound:'同音字算對',loose:'可以錯一個字'}};
+function Pool(){const s=G.s,by=s.players.filter(p=>s.by&&s.by[p.id]).map(p=>`${p.name} ${s.by[p.id]} 首`),mine=book.all().length;
+  return html`<div class="card stack tight"><h2>${s.songs?`${s.songs} 首歌能玩`:'還沒有能玩的歌'}</h2>
+    <p>${s.songs?(G.solo?'系統會自己挑句子變成星星。':`${by.join('、')}。同一首只算一次，系統會自己挑句子變成星星。`):'流行歌的歌詞要你們自己貼，每首貼一次就能一直玩。房裡每個人貼的都會加在一起。'}</p>
+    <div class="row"><button class=${'key '+(s.songs?'':'red')} onClick=${()=>{sfx('click');Deck.stop();G.tool=true;resetB();draw()}}>${mine?'再加幾首':'加歌詞'}</button>${isHost()&&html`<button class="key" onClick=${()=>{sfx('click');G.host.act.start(true)}}>先用示範曲試玩</button>`}</div></div>`}
+function Rules(){const c=G.s.cfg,act=G.host&&G.host.act,set=k=>v=>act.cfg(k,v);
+  if(!act)return html`<div class="card stack tight"><h3>這場的規則</h3><p>${RULE.mode[c.mode]}，玩 ${c.rounds} 首，${RULE.part[c.part]}。搶到後 ${c.sec} 秒內要打完，${RULE.judge[c.judge]}。答錯或超時扣${c.wrong<1?'一半':'全部'}。</p></div>`;
+  return html`<div class="card set"><${Opt} t=${G.solo?'幾秒內要打完':'搶到後幾秒內要打完'}><${Seg} v=${c.sec} on=${set('sec')} opts=${[[10,'10 秒'],[15,'15 秒'],[20,'20 秒']]}/><//>
+    ${!G.solo&&html`<${Opt} t="怎麼比"><${Seg} v=${c.mode} on=${set('mode')} opts=${Object.entries(RULE.mode)}/><//>`}
+    <${Opt} t="玩幾首"><${Seg} v=${c.rounds} on=${set('rounds')} opts=${[6,12,20,30].map(x=>[x,x+' 首'])}/><//>
+    <${Opt} t="考哪裡"><${Seg} v=${c.part} on=${set('part')} opts=${Object.entries(RULE.part)}/><//>
+    <details><summary>更多規則</summary><div class="set">
+      <${Opt} t="怎樣算答對"><${Seg} v=${c.judge} on=${set('judge')} opts=${Object.entries(RULE.judge)}/><//>
+      <${Opt} t="答錯扣多少"><${Seg} v=${c.wrong} on=${set('wrong')} opts=${[[.5,'扣一半'],[1,'扣全部']]}/><//>
+      ${!G.solo&&html`<${Opt} t="答錯後開放補搶"><${Seg} v=${c.steal} on=${set('steal')} opts=${[[0,'不開放'],[1,'一次'],[9,'搶到有人對']]}/><p class="note">補搶的分數減半。前一個人打對的字會直接翻開。</p><//>`}
+      <${Opt} t="道具：倒帶、透字、加倍"><${Seg} v=${c.tools} on=${set('tools')} opts=${[[true,'每隊各一次'],[false,'不用道具']]}/><//>
+      ${!G.solo&&html`<${Opt} t="你自己"><${Seg} v=${(me()||{}).play!==false} on=${v=>act.play(v)} opts=${[[true,'下場玩'],[false,'只當主持']]}/><//>`}</div></details></div>`}
+function People(){const s=G.s,m=s.cfg.mode,ps=s.players,st=p=>(p.id===s.host?'房主，':'')+(!p.on?'離線':p.live?'聲音好了':'還沒測聲音');
+  if(m==='solo')return html`<div class="seats">${ps.map(p=>html`<div class=${'spine'+(p.on?'':' off')} key=${p.id} style=${`--c:${COL[Math.max(0,p.team)%COL.length]}`}><span class="tag">${[...p.name][0]}</span><span class="nm">${p.name}<small>${p.play?st(p):'主持'}</small></span>${isHost()&&p.id!==G.me.id&&html`<button class="txt" style="font-size:14px;padding:4px 8px" onClick=${()=>G.host.act.kick(p.id)}>移出</button>`}</div>`)}</div>`;
+  const[n,cap]=CAP[m];
+  return html`<div class="teams">${Array.from({length:n},(_,i)=>{const t=ps.filter(p=>p.play&&p.team===i);if(m==='pair'&&!t.length&&i>Math.ceil(ps.length/2))return null;
+    return html`<div class="team" key=${i} style=${`--c:${COL[i]}`}>${m==='two'&&html`<b>${i?'B 面':'A 面'}</b>`}${t.map(p=>html`<span key=${p.id} class=${'chip'+(p.id===G.me.id?' me':'')}>${p.name}${p.id===s.host?'（房主）':''}${p.on?p.live?'':'，還沒測聲音':'，離線'}</span>`)}${t.length<cap&&!t.some(p=>p.id===G.me.id)&&(me()||{}).play&&html`<button class="txt" onClick=${()=>send({k:'team',t:i})}>坐這裡</button>`}${m==='pair'&&t.length===1&&html`<span class="note">還缺一個，沒人就單人成隊</span>`}</div>`})}
+    ${isHost()&&html`<div><button class="key wht" onClick=${()=>{sfx('click');G.host.act.mix()}}>隨機分隊</button></div>`}</div>`}
+const Room=()=>html`<div class="stack tight"><h2>${G.s.players.length} 個人在房裡</h2><${People}/></div>`;
+function Lobby(){const s=G.s,p=s.players.filter(p=>p.on&&p.play),wait=p.filter(x=>!x.live),load=s.phase==='load';
+  return html`<div class="stack">${!G.solo&&html`<${Share}/>`}${!G.solo&&!wide()&&html`<${Room}/>`}<${Pool}/><${Rules}/>
+    ${isHost()?html`<button class="key red buzz" style="min-height:84px;font-size:32px" disabled=${!p.length||!s.songs||load} onClick=${()=>{sfx('click');if(!Deck.live)return toast('先按「測試聲音」，確定你這邊聽得到');G.host.act.start()}}>${load?'正在拿歌詞…':'開始'}${!load&&wait.length?html`<small>${wait.map(x=>x.name).join('、')} 還沒測聲音</small>`:null}</button>${!G.solo&&html`<p class="note">你是房主，這個分頁整場都要開著，用電腦開最穩。</p>`}`:html`<p class="warn">${load?'要開始了，正在拿歌詞…':`等房主按開始。${Deck.live?'':'先按「測試聲音」。'}`}</p>`}</div>`}
+
+/* --- 歌詞本 --- */
+const B={song:null,step:'',text:'',lines:[],i:0,pre:.1,rest:false,busy:false,src:'',old:'',find:'',tab:'all',link:'',test:null};
+const drafts=()=>store.get('drafts',{});
+function resetB(){Object.assign(B,{song:null,step:'',text:'',lines:[],i:0,pre:.1,rest:false,busy:false,src:'',old:'',test:null});Deck.rate(1)}
+async function openSong(s){sfx('click');resetB();const had=book.same(s),d=drafts()[s.v];s=B.song=had?{...s,v:had.v}:s;
+  if(had){B.lines=had.lines.map(l=>[...l]);B.pre=had.pre;B.step='align'}else if(d){B.text=d;await toLines();if(B.song!==s)return}else B.step='paste';
+  Deck.open(s.v,B.step==='align'?Math.max(0,B.lines[0][0]-4):0,true);draw();if(!wide())scrollTo({top:0,behavior:'smooth'})}
+async function toLines(){const s=B.song;if(isSimp(B.text)){B.busy=true;draw();const t=await toTrad(B.text);if(B.song!==s)return;B.text=t;B.busy=false}
+  const r=parseLyrics(B.text,s);if(r.lines.length<4){toast('至少要有 4 行歌詞，一行一句');B.step='paste';return draw()}
+  B.lines=r.lines;B.i=0;B.step=r.timed?'align':'tap';if(r.timed)Deck.seek(Math.max(0,r.lines[0][0]-4));draw()}
+function stamp(){if(!Deck.playing())return toast('先按播放，歌要在跑');const t=Math.max(0,Deck.time()-.22*Deck.speed);if(B.i&&t<=B.lines[B.i-1][0]+.15)return;B.lines[B.i][0]=+t.toFixed(2);B.i++;if(B.i>=B.lines.length)tapped();draw()}
+function tapped(){const n={},K=x=>tok(x).join('');for(const x of B.lines)n[K(x[1])]=(n[K(x[1])]||0)+1;   // 沒對到的後半段也拿來判斷哪幾句是副歌
+  const l=B.lines.filter(x=>x[0]!=null).map(x=>n[K(x[1])]>1?[x[0],x[1],1]:x);if(l.length<4)return toast('至少對 4 句');Deck.hush();Deck.rate(1);B.lines=l;B.step='align';Deck.seek(Math.max(0,l[0][0]-4));draw()}
+function shift(d,from=0){if(from&&B.lines[from][0]+d<=B.lines[from-1][0])return toast('會撞到前一句，先把前面對好');B.lines=B.lines.map((l,i)=>i<from?l:[+(l[0]+d).toFixed(2),...l.slice(1)]);draw();return true}
+function saveSong(){const s=B.song;shift(0);const l=B.lines.filter(x=>x[0]>=0);if(!book.put({v:s.v,t:s.t,a:s.a,e:s.e,pre:B.pre,lines:l}))return toast('存不進去，瀏覽器的空間可能滿了');
+  const d=drafts();delete d[s.v];delete d[B.old];store.set('drafts',d);if(B.old&&B.old!==s.v)book.del(B.old);Deck.stop();resetB();sfx('right');toast(`「${s.t}」可以玩了，共 ${book.all().length} 首`);if(G.s)sendCat();draw()}
+function tryOne(){if(!wide())scrollTo({top:0});const s=B.song,q=makeQ(cleanSheet({...s,pre:B.pre,lines:B.lines.filter(x=>x[0]>=0)})||{lines:[]},'all',new Set());if(!q)return toast('這份歌詞挑不出能考的句子');
+  B.test={...q,...pattern(q.w),shown:{},tries:[],dbl:[],p:pts(q.len),ph:'play'};Deck.run({v:s.v,from:q.s,to:q.x,done:()=>{sfx('jam');if(B.test)B.test.ph='arm';draw()}});draw()}
+const oembed=v=>fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+v));
+// 換成別的音檔（例如 YouTube Music 的版本：只有專輯封面，時間碼也比較對得上）
+async function swapSrc(){const v=ytId(B.src),s=B.song;if(!v)return toast('這不是 YouTube 連結');if(v===s.v)return toast('現在就是這個版本');
+  try{const r=await oembed(v);if(r.status===401||r.status===403)return toast('這個版本的版權方不開放在外面播，換一個');if(!r.ok)return toast('找不到這個連結')}catch(e){}
+  if(B.song!==s)return;B.old=B.old||s.v;B.song={...s,v};B.src='';badNow.delete(v);Deck.open(v,B.step==='align'&&B.lines[0]?Math.max(0,B.lines[0][0]-4):0,true);toast('音檔換好了');draw()}
+const topic=a=>/ - (Topic|主題)$/.test(a||''),plain=x=>String(x||'').toLowerCase().replace(/[(（\[【].*$/,'').replace(/[\s\-_.,，。!！?？'’]/g,'');
+function addSongs(l){store.set('songs',[...l,...mySongs().filter(x=>!l.some(y=>y.v===x.v||songKey(y)===songKey(x)))].slice(0,400))}
+async function addLink(){const li=ytList(B.link);if(li)return addList(li);
+  const v=ytId(B.link);if(!v)return toast('這不是 YouTube 連結');
+  const had=allSongs().find(s=>s.v===v);if(had){B.link='';return openSong(had)}
+  let t='',a='';try{const r=await oembed(v);if(r.status===401||r.status===403)return toast('這首的版權方不開放在外面播，換一首');if(!r.ok)return toast('找不到這首');const j=await r.json();t=j.title||'';a=(j.author_name||'').replace(/ - (Topic|主題)$/,'')}catch(e){}
+  const s={v,t:t.slice(0,40)||'自己加的歌',a:a.slice(0,24),e:'my'};addSongs([s]);B.link='';B.find='';openSong(s)}
+// 整串播放清單：官方音檔的歌名很乾淨，對得到歌單就直接取代成沒有 MV 的版本
+async function addList(id){if(!Deck.ready)return toast('播放器還沒好，等一下再按');
+  B.busy=true;draw();toast('正在讀播放清單…',20000);let ids=[],was='';
+  try{was=(Deck.p.getPlaylist()||[]).join()}catch(e){}
+  Deck.stop();Deck.yt='';try{Deck.p.cuePlaylist({listType:'playlist',list:id})}catch(e){}
+  for(let i=0;i<40&&!ids.length;i++){await new Promise(r=>setTimeout(r,250));try{const g=Deck.p.getPlaylist()||[];if(g.length&&g.join()!==was)ids=[...new Set(g)].slice(0,200)}catch(e){}}
+  if(!ids.length){B.busy=false;draw();return toast('讀不到這個播放清單。確認它是公開的，或一首一首貼。')}
+  const got=[],q=[...ids];let no=0;
+  await Promise.all(Array.from({length:6},async()=>{while(q.length){const v=q.shift();try{const r=await oembed(v);if(!r.ok){no++;continue}const j=await r.json(),t=String(j.title||''),A=String(j.author_name||'');
+    const m=topic(A)?SONGS.filter(s=>plain(s.t)===plain(t)):[];
+    got.push(m.length===1?{v,t:m[0].t,a:m[0].a,e:m[0].e}:{v,t:t.slice(0,40),a:A.replace(/ - (Topic|主題)$/,'').slice(0,24),e:'my'})}catch(e){no++}}}));
+  got.sort((x,y)=>ids.indexOf(x.v)-ids.indexOf(y.v));const seen=new Set(),l=got.filter(x=>!seen.has(songKey(x))&&seen.add(songKey(x)));addSongs(l);
+  B.busy=false;B.link='';B.find='';if(l.some(x=>x.e==='my'))B.tab='my';toast(`加了 ${l.length} 首`+(no?`，${no} 首在外面不能播所以略過`:''),6000);draw()}
+async function loadFiles(fs){let ok=0,wait=0;const miss=[],d=drafts(),N=x=>String(x||'').toLowerCase().replace(/[\s\-_.()（）【】\[\]《》]/g,'');
+  for(const f of fs){let x=await f.text(),fn=f.name.replace(/\.[^.]+$/,'');
+    if(/\.json$/i.test(f.name)){try{ok+=book.merge(JSON.parse(x))}catch(e){miss.push(f.name)}continue}
+    if(isSimp(x)){x=await toTrad(x);fn=await toTrad(fn)}
+    const n=N(fn),ti=N((x.match(/\[ti:([^\]]+)\]/i)||[])[1]),ar=N((x.match(/\[ar:([^\]]+)\]/i)||[])[1]);
+    const s=allSongs().find(s=>{const t=N(s.t),a=N(s.a);return(n.includes(t)&&n.includes(a))||(ti===t&&(!ar||ar.includes(a)||a.includes(ar)))})||allSongs().find(s=>n===N(s.t));
+    if(!s||parseLyrics(x).lines.length<4){miss.push(f.name);continue}d[s.v]=x.slice(0,20000);wait++}
+  store.set('drafts',d);toast([ok&&`匯入 ${ok} 首，能直接玩`,wait&&`${wait} 首等你對時間`,miss.length&&`${miss.length} 個檔案對不到歌單：${miss.slice(0,3).join('、')}`].filter(Boolean).join('。')||'沒有能用的檔案',7000);if(wait)B.tab='wait';if(G.s)sendCat();draw()}
+function Editor(){
+  useTick(120,!!B.song);const s=B.song,box=useRef(),t=Deck.time(),d=Deck.dur(),play=Deck.playing();
+  let k=-1;if(B.step==='align')B.lines.forEach((l,i)=>{if(t>=l[0]-.05)k=i});if(B.step==='tap')k=B.i;
+  useEffect(()=>{const e=box.current&&box.current.children[Math.max(0,k)];if(e){const p=box.current;p.scrollTop=e.offsetTop-p.offsetTop-p.clientHeight/2+e.clientHeight/2}},[k,B.step]);
+  if(!s)return html`<p class="note">從歌單挑一首，貼上歌詞，再對一次時間就能玩。</p>`;
+  if(B.test){const r=B.test;return html`<div class="stack tight"><div class="board"><${Sing} r=${r} ph=${r.ph}/><${Stars} r=${r} ph=${r.ph}/></div>
+    <div class="row">${r.ph==='reveal'?html`<button class="key red" onClick=${tryOne}>換一句試</button>`:html`<button class="key red" disabled=${r.ph==='play'} onClick=${()=>{r.ph='reveal';r.ans=r.w;r.tries=[{ok:true}];Deck.run({v:s.v,from:Math.max(0,r.x-.4),to:r.n});draw()}}>看答案</button>`}<button class="key" onClick=${()=>{Deck.stop();B.test=null;draw()}}>回去調整</button></div>
+    <p class="note">停得太早或太晚，回去把歌詞往前或往後挪一點。</p></div>`}
+  const bar=html`<div class="bar"><button class="key" onClick=${()=>{Deck.free();play?Deck.hush():Deck.play();draw()}}>${play?'暫停':'播放'}</button><button class="key" onClick=${()=>Deck.seek(Math.max(0,t-5))}>退 5 秒</button>${B.step==='tap'&&html`<button class="key" onClick=${()=>{Deck.rate(Deck.speed>1?1:1.5);draw()}}>${Deck.speed>1?'原速':'1.5 倍速'}</button>`}<span class="time">${mmss(t)}</span><input type="range" min="0" max=${Math.max(1,Math.floor(d))} step="0.1" value=${t} aria-label="播放位置" onInput=${e=>{Deck.free();Deck.seek(+e.target.value)}}/></div>`;
+  return html`<div class="stack tight"><div class="song"><b>${s.t}</b><span>${s.a}</span><button class="txt" style="margin-left:auto;padding:2px" onClick=${()=>{Deck.stop();resetB();draw()}}>換一首</button></div>
+    ${!Deck.live&&B.step!=='paste'&&html`<p class="note">歌沒動的話，直接點播放器那一小格。</p>`}
+    ${B.step==='paste'&&html`<div class="row"><a class="key wht" target="_blank" rel="noopener" href=${'https://www.google.com/search?q='+encodeURIComponent(s.t+' '+s.a+' 歌詞')}>上網查歌詞</a>${navigator.clipboard&&navigator.clipboard.readText&&html`<button class="key" onClick=${async()=>{try{const x=await navigator.clipboard.readText();if(!x.trim())return toast('剪貼簿是空的');B.text=x;draw()}catch(e){toast('瀏覽器不給讀剪貼簿，直接在框框裡貼上')}}}>從剪貼簿貼上</button>`}</div>
+      <label class="opt"><span>歌詞貼在這裡，一行一句</span><textarea id="lyr" rows="8" value=${B.text} onInput=${e=>{B.text=e.target.value;draw()}}></textarea></label>
+      <p class="note">有 [01:23.45] 這種時間碼最省事，等一下點一次就對齊。沒有也行，跟著歌按就好。簡體會自動轉繁體。</p><button class="key red" disabled=${!B.text.trim()||B.busy} onClick=${()=>{sfx('click');toLines()}}>${B.busy?'轉成繁體中…':'下一步'}</button>`}
+    ${!B.step&&html`<p class="note">歌詞處理中…</p>`}
+    ${(B.step==='paste'||B.step==='align')&&html`<details class="src"><summary>換成只有專輯封面的音檔</summary><div class="stack tight"><p class="note">在 YouTube Music 找到這首，按「分享」複製連結，貼到下面。沒有 MV 畫面，網路上的時間碼通常也直接對得上。</p>
+      <a class="key wht" target="_blank" rel="noopener" href=${'https://music.youtube.com/search?q='+encodeURIComponent(s.t+' '+s.a)}>去 YouTube Music 找</a>
+      <form class="row" style="flex-wrap:nowrap" onSubmit=${e=>{e.preventDefault();swapSrc()}}><input type="text" placeholder="貼上連結" aria-label="音檔連結" value=${B.src} onInput=${e=>{B.src=e.target.value;draw()}}/><button class="key" style="flex:none">換成這個</button></form></div></details>`}
+    ${B.step==='tap'&&html`${bar}<p><b>每唱到新的一句，就按一下紅鍵</b>（電腦按空白鍵）。已經對了 ${B.i} 句，共 ${B.lines.length} 句。第一次副歌唱完就夠考了，不用對完整首。</p>
+      <button class="key red tapkey" onPointerDown=${e=>{e.preventDefault();stamp()}}>${B.lines[B.i]?B.lines[B.i][1]:''}<small>唱到這句就按</small></button>
+      <div class="row"><button class="key" disabled=${!B.i} onClick=${()=>{B.i--;const b=B.lines[B.i][0];B.lines[B.i][0]=null;Deck.seek(Math.max(0,b-3));draw()}}>按錯了，退一句</button><button class="key" disabled=${B.i<4} onClick=${tapped}>對到這裡就好</button></div>
+      <ol class="lines" ref=${box}>${B.lines.map((l,i)=>html`<li key=${i} class=${i===k?'now':i<k?'past':''}><span>${l[0]==null?'':mmss(l[0])}</span>${l[1]}</li>`)}</ol>`}
+    ${B.step==='align'&&html`${bar}<p><b>放歌，聽到哪一句就點哪一句</b>，${B.rest?'從那句開始往後都會跟著移。':'整份歌詞會一起對齊。'}</p>
+      <ol class="lines pickable" ref=${box}>${B.lines.map((l,i)=>html`<li key=${i} class=${i===k?'now':''}><button onClick=${()=>{if(play){if(shift(Deck.time()-.22-l[0],B.rest?i:0)){sfx('click');toast('對齊好了，聽幾句確認')}}else{Deck.seek(Math.max(0,l[0]));draw()}}}><span>${mmss(l[0])}</span>${l[1]}</button></li>`)}</ol>
+      <div class="row"><span>歌詞跑得</span><button class="txt" onClick=${()=>shift(-.2)}>太慢，提早 0.2 秒</button><button class="txt" onClick=${()=>shift(.2)}>太快，晚 0.2 秒</button></div>
+      <${Opt} t="點一句時移動哪些（中間有口白、後半段才跑掉再改）"><${Seg} v=${B.rest} on=${v=>{B.rest=v;draw()}} opts=${[[false,'整份歌詞'],[true,'這句以後']]}/><//>
+      <${Opt} t="考到這首時，在那句前面多久停"><${Seg} v=${B.pre} on=${v=>{B.pre=v;draw()}} opts=${[[.1,'0.1 秒'],[.5,'0.5 秒'],[1,'1 秒']]}/><//>
+      <div class="row"><button class="key" onClick=${tryOne}>試考一題</button><button class="key red grow" onClick=${saveSong}>存進歌詞本</button></div>
+      <button class="txt" onClick=${()=>{Deck.stop();B.text='';B.step='paste';draw()}}>重貼歌詞</button>`}</div>`}
+const tapping=e=>e.code==='Space'&&tooling()&&B.step==='tap'&&!B.test&&!(/TEXTAREA/.test((document.activeElement||{}).tagName)||(document.activeElement||{}).type==='text'||(document.activeElement||{}).type==='search');
+addEventListener('keydown',e=>{if(tapping(e)){e.preventDefault();if(!e.repeat)stamp()}});addEventListener('keyup',e=>{if(tapping(e)||(e.code==='Space'&&G.s&&G.s.phase==='arm'))e.preventDefault()});
+function Shelf(){const all=allSongs(),mine=book.all(),have=new Map(mine.map(x=>[x.v,x])),ks=new Set(mine.map(songKey)),own=x=>have.has(x.v)||ks.has(songKey(x)),d=drafts(),nw=all.filter(x=>d[x.v]&&!own(x)).length,f=B.find.trim().toLowerCase();if(B.tab==='wait'&&!nw)B.tab='have';
+  const ids=new Set(all.map(x=>x.v)),ak=new Set(all.map(songKey)),list=[...all,...mine.filter(x=>!ids.has(x.v)&&!ak.has(songKey(x)))].filter(s=>(B.tab==='all'||(B.tab==='have'?own(s):B.tab==='wait'?d[s.v]&&!own(s):s.e===B.tab))&&(!f||(s.t+s.a).toLowerCase().includes(f)));
+  const save=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(book.all())],{type:'application/json'}));a.download='kadai-lyrics.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+  return html`<div class="stack tight"><h2>歌單</h2>
+    <input type="search" placeholder="找歌名或歌手" aria-label="找歌名或歌手" value=${B.find} onInput=${e=>{B.find=e.target.value;draw()}}/>
+    <${Seg} v=${B.tab} on=${k=>{B.tab=k;draw()}} opts=${[['all','全部'],['have',`有歌詞（${have.size}）`],...(nw?[['wait',`等對時間（${nw}）`]]:[]),...ERAS.filter(([k])=>k!=='my'||mySongs().length)]}/>
+    <div class="list">${list.slice(0,700).map(s=>html`<button key=${s.v} onClick=${()=>openSong(s)}><b>${s.t}</b><span>${s.a}</span><i class=${own(s)?'ok':d[s.v]?'wait':''}>${own(s)?'能玩':d[s.v]?'對時間':'貼歌詞'}</i></button>`)}${!list.length&&html`<p class="note" style="padding:14px">${B.tab==='have'&&!have.size?'還沒有。從「全部」挑一首來貼歌詞。':'找不到這首。把連結貼在下面就能加歌。'}</p>`}</div>
+    <form class="row" style="flex-wrap:nowrap" onSubmit=${e=>{e.preventDefault();addLink()}}><input type="text" placeholder="貼上歌曲或播放清單連結" aria-label="YouTube 連結" value=${B.link} onInput=${e=>{B.link=e.target.value;draw()}}/><button class="key" style="flex:none" disabled=${B.busy}>加歌</button></form>
+    <div class="row"><label class="key filekey">匯入檔案<input type="file" multiple accept=".json,.lrc,.txt" onChange=${e=>{loadFiles([...e.target.files]);e.target.value=''}}/></label><button class="key" disabled=${!have.size} onClick=${save}>匯出我的歌詞本</button>${B.song&&have.has(B.song.v)&&html`<button class="txt" onClick=${()=>{book.del(B.song.v);Deck.stop();resetB();if(G.s)sendCat();draw()}}>刪掉這首的歌詞</button>`}</div>
+    <p class="note">YouTube 和 YouTube Music 的連結都可以。YouTube Music 的版本只有專輯封面，沒有 MV。</p>
+    <p class="note">可以一次匯入很多個 .lrc 檔，檔名寫「歌手 - 歌名」會自動對到歌單。匯出的檔案裡有整首歌詞，私下傳給朋友就好，別放到公開的地方。</p></div>`}
+
+/* --- 比賽畫面 --- */
+function Sing({r,ph}){   // 歌詞板：唱到哪亮到哪
+  const run=ph==='play';useTick(50,run);const L=r.lead,t=run?(Deck.moving&&Deck.job?Deck.time():Deck.job?-9:1e9):1e9;let k=-1;L.forEach((l,i)=>{if(t>=l[0]-.05)k=i});
+  const n=Math.min(rows(),L.length),a=clamp(k-(n>2?1:0),0,L.length-n);
+  return html`<div class="lyr">${L.slice(a,a+n).map((l,x)=>{const i=a+x,end=L[i+1]?L[i+1][0]:r.at,dur=clamp(tok(l[1]).length*.52,.9,Math.max(.9,end-l[0]-.1)),p=t>1e8?1:i<k?1:i===k?clamp((t-l[0])/dur,0,1):0;
+    return html`<p key=${i} class=${run&&i===k?'now':''} style=${`--p:${(p*100).toFixed(1)}%`}>${l[1]}</p>`})}</div>`}
+function Stars({r,ph,mine}){
+  const ans=r.ans?glyphs(r.ans):null,cur=r.cur,last=r.tries[r.tries.length-1],jam=ph==='arm'||ph==='answer'||ph==='oops';
+  return html`<div class=${'strip'+(jam?' jam':'')}><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+      <g class="flat"><path d="M-40 50H1040"/><path class="hi" d="M-40 46H1040"/></g>
+      <g class="tangle"><path d="M-40 50C60 50 70 8 130 12S150 96 90 92 90 20 200 30 300 104 340 60 420-4 500 40 560 108 640 74 700-6 780 22 760 100 850 90 880 50 1040 50"/><path class="hi" d="M-40 47C60 47 70 5 130 9S150 93 90 89 90 17 200 27 300 101 340 57 420-7 500 37 560 105 640 71 700-9 780 19 760 97 850 87 880 47 1040 47"/></g></svg>
+    <div class="boxes" role="img" aria-label=${`星星 ${r.pat.length} 顆，要接 ${r.pat.length} 個字`} style=${`--n:${clamp(r.pat.length+r.gap.length*.4,5,17)}`}>${r.pat.map((w,i)=>{const a=ans&&ans[i],sh=r.shown[i],ty=!a&&!sh&&cur?(mine?G.draft[i]:i<cur.n?'★':0):0;
+      return html`<span key=${i} class=${'box'+(a?(last&&last.ok?' right':' ans'):sh?' shown':ty?' on':' star')+(r.gap.includes(i)?' gp':'')} style=${w?`min-width:calc(var(--b)*${Math.max(1,w*.42).toFixed(2)})`:''}>${a||sh||ty||'★'}</span>`})}</div></div>`}
+function Status(){const s=G.s,r=s.r,ph=s.phase,m=me()||{},last=r&&r.tries&&r.tries[r.tries.length-1],n=r&&r.pat?r.pat.length:0;useTick(400,ph==='play');
+  let t='',d='',ck=0;
+  if(ph==='pick'){const mine=m.play&&m.team===r.ch;t=mine?'換你選下一首':`${teamOf(r.ch).name} 正在選下一首`;d=(r.fin?'最後三首，分數加倍。':'')+'字越多分數越高，答錯扣得也越多。';ck=1}
+  if(ph==='play'){const mine=!Deck.job&&!Deck.err;t=Deck.err?'這首在你這邊播不了':mine?'停了，等其他人播完':'跟著唱，唱到星星就停';d=Deck.err?'看歌詞一樣可以搶':Deck.slow?'歌沒有動？可能在播廣告，按略過；或直接點一下播放器那一小格。':r.dbl.length?`${r.dbl.map(i=>teamOf(i).name).join('、')} 押了加倍`:`星星那句有 ${n} 個字`}
+  if(ph==='arm'){t=G.lit?'搶！':r.tries.length?'補搶，預備':'卡帶了，預備';d=r.out.includes(m.team)?`${you()}答過了，看別人補搶`:r.tries.length?'分數減半，翻開的字是對的':`星星那句有 ${n} 個字，燈亮才能按`}
+  if(ph==='answer'){const mine=r.cur.pid===G.me.id;t=mine?`打出這 ${n} 個字`:`${nameOf(r.cur.pid)} 搶到了`;d=mine?(r.cur.tip?`隊友說：${r.cur.tip}`:Object.keys(r.shown).length?'翻開的字也要一起打':''):`按下只花 ${((r.cur.ms||0)/1000).toFixed(2)} 秒`;ck=mine?2:1}
+  if(ph==='oops'){t=`${last.name} 答錯，扣 ${-last.d} 分`;d=last.text?`打了「${last.text}」`:'時間到，沒有打完'}
+  if(ph==='reveal'){t=last?(last.ok?`${last.name} 答對，加 ${last.d} 分`:`${last.name} 答錯，扣 ${-last.d} 分`):(r.msg||'沒有人搶');d=[last&&last.text&&!last.ok?`打了「${last.text}」`:'',last&&last.dbl?'押了加倍':'',last&&r.msg?r.msg:''].filter(Boolean).join('，')}
+  return html`<div class="state" aria-live="polite"><p class="t">${t}${d&&html`<small>${d}</small>`}</p>${ck&&s.until?html`<${Clock} until=${s.until} span=${s.span} beep=${ck===2}/>`:null}</div>`}
+function Ans({on}){const ref=useRef(),comp=useRef(0),t=useRef(0),s=G.s,rn=s.rn;
+  const live=useRef(on);live.current=on;
+  useLayoutEffect(()=>{const e=ref.current;G.ansEl=e;e.value='';G.draft=[];if(on)e.focus({preventScroll:true});else if(document.activeElement===e)e.blur()},[on]);
+  useEffect(()=>{if(!on)return;const k=setTimeout(()=>{if(live.current&&G.s&&G.s.phase==='answer')send({k:'ans',rn,text:ref.current.value})},Math.max(0,localT(s.until)-now()));return()=>clearTimeout(k)},[on,on?s.until:0]);   // 時間到就把打到一半的送出去
+  const type=()=>{G.draft=glyphs(ref.current.value).filter(c=>!/^[\u3100-\u312f]/.test(c));draw();if(!on||t.current)return;t.current=setTimeout(()=>{t.current=0;if(live.current)send({k:'type',rn,text:ref.current.value})},220)};
+  return html`<form class=${'ans'+(on?'':' ghost')} aria-hidden=${String(!on)} onSubmit=${e=>{e.preventDefault();if(!on||performance.now()-comp.current<60)return;const v=ref.current.value;if(tok(v).length){sfx('click');send({k:'ans',rn,text:v})}}}>
+    <input ref=${ref} type="text" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" tabindex=${on?0:-1} aria-label="你的答案" placeholder="標點不用打" onInput=${type} onCompositionEnd=${()=>{comp.current=performance.now();type()}}/>
+    <button class="key red" tabindex=${on?0:-1}>送出</button></form>`}
+function press(){const s=G.s,r=s&&s.r,m=me();if(!r||s.phase!=='arm'||!m||!m.play||r.out.includes(m.team))return;
+  const k=s.rn+'.'+r.try;if(G.sent===k)return;
+  if(!G.lit){if(performance.now()<G.early)return;G.early=performance.now()+1000;sfx('click');setTimeout(draw,1010);return draw()}
+  if(performance.now()<G.early)return;
+  G.sent=k;send({k:'buzz',rn:s.rn,t:r.try,ms:performance.now()-G.litAt});draw()}
+addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||!G.s||G.s.phase!=='arm'||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName)&&document.activeElement!==G.ansEl)return;e.preventDefault();press()});
+function Buzz(){const s=G.s,r=s.r,m=me()||{},ph=s.phase,no=!m.play||r.out.includes(m.team),sent=G.sent===s.rn+'.'+r.try,early=performance.now()<G.early;
+  const lb=!m.play?'你是主持':r.out.includes(m.team)?'答過了':sent?'按到了':early?'太早了':ph==='arm'&&G.lit?'搶！':'搶';
+  return html`<button class=${'key red buzz'+(ph==='arm'&&G.lit&&!no&&!sent?' lit':no||early?' wait':'')} disabled=${ph!=='arm'||no} onPointerDown=${press} onClick=${()=>{if(G.sent===s.rn+'.'+r.try&&G.ansEl)G.ansEl.focus({preventScroll:true})}}>${lb}<small>${sent?'等大家的結果':no?'':early?'燈亮才能按':wide()?'也可以按空白鍵':'燈亮就按'}</small></button>`}
+function Tools({mine}){const s=G.s,r=s.r,m=me()||{},t=teamOf(m.team),ph=s.phase;if(!s.cfg.tools||!t||!m.play)return null;
+  const use=(k,f)=>()=>{sfx('click');send({k:'tool',t:k,rn:s.rn});f&&f()},pre=ph==='play'||(ph==='arm'&&!G.lit),on=r.dbl.includes(t.id);
+  if(mine)return html`<div class="tools"><button class="key" disabled=${!t.tools.rew} onClick=${use('rew',()=>Deck.run({v:r.v,from:Math.max(0,r.x-6),to:r.x}))}>倒帶<small>${t.tools.rew?'重聽 6 秒':'用掉了'}</small></button>
+    <button class="key" disabled=${!t.tools.hint} onClick=${use('hint')}>透字<small>${t.tools.hint?'翻開兩個字':'用掉了'}</small></button></div>`;
+  if(ph!=='play'&&ph!=='arm')return null;
+  return html`<div class="tools"><button class=${'key'+(on?' red down':'')} disabled=${!t.tools.dbl||on||!pre||r.out.includes(t.id)} onClick=${use('dbl')}>${on?'已加倍':'加倍'}<small>${t.tools.dbl?(G.solo?'答之前押':'搶之前押'):'用掉了'}</small></button></div>`}
+function Mate(){const s=G.s,t=useRef(0);return html`<label class="opt"><span>幫隊友想，你打的字他看得到</span><input type="text" maxlength="30" autocomplete="off" onInput=${e=>{const v=e.target.value;clearTimeout(t.current);t.current=setTimeout(()=>send({k:'type',rn:s.rn,text:v}),200)}}/></label>`}
+function Board(){const s=G.s,r=s.r,ph=s.phase,m=me()||{},mine=ph==='answer'&&r.cur.pid===G.me.id,mate=ph==='answer'&&!mine&&m.play&&r.cur.team===m.team&&s.cfg.mode!=='solo';
+  if(ph==='pick'){const my=m.play&&m.team===r.ch;return html`<div><${Status}/><div class="picks">${r.cards.map((c,i)=>html`<button key=${c.q} class="pick" style=${`--c:${['var(--red)','var(--teal)','var(--ink)'][i]}`} disabled=${!my} onClick=${()=>{sfx('click');send({k:'pick',q:c.q})}}><b>${c.t}</b><span>${c.a}</span><em>${c.n} 個字，${c.p} 分</em></button>`)}</div></div>`}
+  const prev=r.lead[r.lead.length-1],go=(ph==='play'||ph==='arm')&&!G.solo,nx=ph==='reveal'&&isHost();
+  return html`<div><section class="board"><div class="song"><b>${r.t}</b><span>${r.a}</span><em>${r.tries.length&&ph!=='reveal'?`補搶 ${r.p/2}`:r.p} 分</em></div><${Sing} r=${r} ph=${ph}/><${Stars} r=${r} ph=${ph} mine=${mine}/></section>
+    <div class=${'dock'+(mine?' mine':nx?' nx':go?' go':mate?'':' bare')}>${mine&&html`<div class="mini"><p>${prev?prev[1]:''}</p><${Stars} r=${r} ph=${ph} mine=${mine}/></div>`}<${Status}/>
+      <div class="main">${mate&&html`<${Mate}/>`}<${Ans} key="ans" on=${mine}/>
+        ${go&&html`<${Buzz}/>`}
+        ${nx&&html`<button class="key red" onClick=${()=>{sfx('click');G.host.act.next()}}>${s.rn>=s.total?'看結果':'下一首'}</button>`}</div>
+      <${Tools} mine=${mine}/></div></div>`}
+function Rack(){const s=G.s,r=s.r,ph=s.phase,list=[...s.teams].sort((a,b)=>b.score-a.score||a.id-b.id);
+  return html`<div class=${'rack'+(list.length>5?' many':'')}>${list.map(t=>{const ps=s.players.filter(p=>p.play&&p.team===t.id),act=(r&&r.cur&&r.cur.team===t.id)||(ph==='pick'&&r.ch===t.id),pop=ps.map(p=>G.pops[p.id]).filter(x=>x&&now()-x.at<2600).pop();
+    const st=!ps.some(p=>p.on)?'離線':r&&r.out&&r.out.includes(t.id)?'答過了':r&&r.dbl&&r.dbl.includes(t.id)?'加倍中':t.run>1?`連對 ${t.run} 題`:t.sub||'';
+    return html`<div key=${t.id} class=${'spine'+(act?' act':'')+(ps.some(p=>p.on)?'':' off')} style=${`--c:${t.c}`}><span class="tag">${[...t.name][0]}</span><span class="nm">${t.name}${st&&html`<small>${st}</small>`}</span><${Count} n=${t.score}/>${pop&&html`<span class="pop">${pop.m}</span>`}</div>`})}</div>`}
+const GameSide=()=>html`<div><${Rack}/>${!G.solo&&html`<div class="shouts">${['會唱！','神耳','可惜','笑死','放水喔','安可'].map(x=>html`<button key=${x} onClick=${()=>send({k:'say',m:x})}>${x}</button>`)}</div>`}</div>`;
+function Final(){const s=G.s,t=[...s.teams].sort((a,b)=>b.score-a.score),h=s.hist||[],top=t.filter(x=>x.score===t[0].score);
+  let fast=null;for(const x of h)for(const y of x.tries)if(y.ok&&y.ms!=null&&(!fast||y.ms<fast.ms))fast=y;
+  const win=G.solo?`${t[0].score} 分`:top.length>1?`${top.map(x=>x.name).join('、')} 平手`:`${t[0].name} 贏了`;
+  return html`<div class="final"><div class="stack"><h1 class="win">${win}</h1>
+      <p>${s.demo?'示範曲就是這樣玩。換成你們要唱的歌，先到歌詞本貼幾首歌詞。':G.solo?`答對 ${t[0].ok} 題，答錯 ${t[0].ng} 題。`:fast?`最快的手是 ${fast.name}，燈亮後 ${(fast.ms/1000).toFixed(2)} 秒按下，而且答對。`:''}</p>
+      ${!G.solo&&html`<${Rack}/>`}
+      <div class="row">${isHost()?html`<button class=${'key '+(s.demo?'':'red')} onClick=${()=>G.host.act.again()}>${s.demo?'回大廳':G.solo?'再玩一次':'同一群人再來一場'}</button>`:html`<p class="note">等房主開下一場，或直接離開。</p>`}
+        ${s.demo&&isHost()&&html`<button class="key red" onClick=${()=>{G.host.act.again();G.tool=true;resetB();draw()}}>去加歌詞</button>`}</div></div>
+    <div class="jcard"><h2>今天的帶子</h2><ul>${h.map((x,i)=>{const w=x.tries.find(y=>y.ok),l=x.tries[x.tries.length-1];return html`<li key=${i}><div><b>${x.t}</b><small>${x.a}</small></div><span style=${`color:${w?'var(--teal)':l?'var(--red)':'#6b5a49'}`}>${w?`${w.name} +${w.d}`:l?`${l.name} ${l.d}`:'沒人答'}</span></li>`})}</ul></div></div>`}
+
+/* ===== 把元件放到畫面上 ===== */
+let dq=0;
+function draw(){if(dq)return;dq=1;queueMicrotask(()=>{dq=0;paint()})}
+function paint(){
+  const s=G.s,v=s?(s.phase==='final'?'final':s.phase==='lobby'||s.phase==='load'?(G.tool?'bank':'lobby'):'game'):G.view,D=document.body.dataset;
+  if(D.v!==v){D.v=v;scrollTo(0,0)}
+  D.demo=Deck.demo()&&v==='game'?'1':'';
+  render(html`<${Top}/>`,$('#top'));
+  render(v==='home'?html`<${Home}/>`:v==='final'?html`<${Final}/>`:null,$('#full'));
+  render(D.demo?html`<${Tape} plain=${true}/>`:null,$('#art'));
+  render(v==='home'||v==='final'?null:html`<${Face}/>`,$('#face'));
+  render(v==='lobby'?html`<div class="stack"><${Sound}/>${!G.solo&&wide()&&html`<${Room}/>`}</div>`:v==='bank'?html`<${Editor}/>`:v==='game'&&s.r?html`<${Board}/>`:null,$('#below'));
+  render(v==='lobby'?html`<${Lobby}/>`:v==='bank'?html`<${Shelf}/>`:v==='game'?html`<${GameSide}/>`:null,$('#side'))}
+if(window.visualViewport){const f=()=>document.documentElement.style.setProperty('--kb',Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop)+'px');visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f)}
+addEventListener('resize',()=>{if(G.s||B.test)draw()});
+addEventListener('hashchange',()=>{if(!G.s)draw()});
+draw();
+</script>
+</body>
+</html>
